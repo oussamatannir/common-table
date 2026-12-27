@@ -5,6 +5,8 @@
 .seats > header .brand { justify-self: start; grid-row: span 2; align-self: center; }
 .seats > header h1 { grid-column: 2; font-size: clamp(1.75rem, 3.4vw, 2.75rem); }
 .seats > header p:last-child { grid-column: 2; color: var(--soft); font-size: var(--t-l); }
+.seats { position: relative; }
+.seats > .credits { position: absolute; top: var(--s5); right: var(--s5); font-weight: 700; font-size: var(--t-s); }
 
 /* The table, seen from above: enamel with a cobalt rim and a second thin line inside it. */
 .tabletop { width: 100%; max-width: 1180px; height: min(calc(100dvh - 130px), 640px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'dietitian kitchen client' 'dietitian dish client'; column-gap: var(--s4); padding: var(--s4) var(--s5); background: var(--enamel); border: 5px solid var(--rim); border-radius: 220px; outline: 1.5px solid var(--rim); outline-offset: -14px; box-shadow: var(--lift-high); }
@@ -53,6 +55,7 @@
   .seats > header .brand { align-self: center; }
   .seats > header h1 { font-size: 1.75rem; }
   .seats > header p:last-child { font-size: var(--t-m); }
+  .seats > .credits { position: static; padding: var(--s2); }
   .tabletop { display: flex; flex-direction: column; height: auto; border-radius: 34px; padding: var(--s3) var(--s4) var(--s4); outline: 0; border-width: 4px; }
   .seats .place { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--s3); row-gap: 2px; text-align: left; padding: var(--s3) 0; border-bottom: 1.5px solid var(--line); justify-items: start; }
   .place .setting { grid-row: 1 / span 3; align-self: center; }

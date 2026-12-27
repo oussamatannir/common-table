@@ -144,7 +144,7 @@ Built with React, TypeScript, Vite and [PGlite](https://pglite.dev), which is Po
 
 ## Credits
 
-Made by [Oussama Tannir](https://github.com/oussamatannir).
+Made by [Oussama Tannir](https://github.com/oussamatannir). The code is under the [MIT licence](LICENSE). It does not cover the photos or the font, which keep their own:
 
 - **Photos:** Wikimedia Commons, each under its own licence. See [docs/photo-credits.md](docs/photo-credits.md).
 - **Nutrition:** USDA FoodData Central.

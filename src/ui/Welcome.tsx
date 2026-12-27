@@ -47,6 +47,7 @@ export function Welcome() {
           <a href={href('database', 'break')}>Look inside it</a>
         </div>
       </div>
+      <a className="credits" href="./credits.html">Credits</a>
     </main>
   );
 }

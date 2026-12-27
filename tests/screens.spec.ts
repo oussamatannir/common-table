@@ -119,3 +119,18 @@ test("today's three plates are one size and their text lines up", async () => {
   }
   await page.setViewportSize(before);
 });
+
+test('every meal photo is credited on the site', async () => {
+  const { page } = t;
+  await visit(page, '', /Three people/);
+  await page.getByRole('link', { name: 'Credits' }).click();
+  await expect(heading(page, 'Credits')).toBeVisible();
+  const photos = page.locator('.photos li');
+  await expect(photos).toHaveCount(20);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(photo.getByRole('link')).toHaveCount(2);
+  }
+  for (const file of ['licenses.txt', 'licenses-database.txt']) expect(await (await page.request.get(file)).text()).toMatch(/licen[sc]e/i);
+});

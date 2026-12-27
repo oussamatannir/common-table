@@ -1,0 +1,13 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import './theme.css';
+
+.credits-page { max-width: 940px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s6); }
+.credits-page h1 { margin: var(--s4) 0 var(--s3); }
+.credits-page h2 { margin: var(--s6) 0 var(--s2); }
+.credits-page p { max-width: 68ch; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: var(--s4) var(--s5); margin-top: var(--s4); }
+.photos li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--s3); align-items: center; }
+.photos img { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--rim); padding: 3px; background: var(--enamel); }
+.photos strong, .photos span { display: block; overflow-wrap: anywhere; }
+.photos span { color: var(--soft); font-size: var(--t-s); }
+.parts { display: grid; gap: var(--s2); }
