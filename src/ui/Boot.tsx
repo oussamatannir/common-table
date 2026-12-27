@@ -27,6 +27,7 @@ export function BootScreen({ boot, onTakeOver }: { boot: Boot; onTakeOver: () =>
       </main>
     );
   }
+  const percent = boot.step === 'download' ? boot.percent : undefined;
   const at = boot.step === 'ready' ? STEPS.length : STEPS.findIndex((s) => s.step === boot.step);
   return (
     <main className="welcome booting">
@@ -36,12 +37,12 @@ export function BootScreen({ boot, onTakeOver }: { boot: Boot; onTakeOver: () =>
         {STEPS.map((s, i) => (
           <li key={s.step} className={i < at ? 'done' : i === at ? 'now' : 'next'} aria-current={i === at ? 'step' : undefined}>
             <span className="spot">{i <= at && <Plate slug={s.slug} state={i === at ? 'loading' : 'idle'} size={84} />}</span>
-            <span>{s.label}</span>
+            <span>{s.label}{i === at && percent !== undefined && <strong> {percent}%</strong>}</span>
           </li>
         ))}
       </ol>
       <p className="sr" role="status">{STEPS[at]?.label ?? 'Ready'}</p>
-      {boot.firstVisit && <p className="note">A real database is being set up inside this browser tab. It happens once.</p>}
+      {boot.firstVisit && <p className="note">A real database is being set up inside this browser tab. It happens once and takes about 6 MB.</p>}
     </main>
   );
 }

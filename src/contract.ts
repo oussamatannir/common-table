@@ -92,7 +92,7 @@ export interface Actions {
 }
 export type ActionName = keyof Actions;
 
-export type Boot = { step: 'download' | 'start' | 'schema' | 'people' | 'ready'; firstVisit: boolean } | { step: 'blocked' /* open in another tab */ } | { step: 'failed'; message: string };
+export type Boot = { step: 'download' | 'start' | 'schema' | 'people' | 'ready'; firstVisit: boolean; percent?: number /* of the download */ } | { step: 'blocked' /* open in another tab */ } | { step: 'failed'; message: string };
 export interface Db {
   boot(onProgress: (b: Boot) => void): Promise<void>;
   takeOver(): Promise<void>;                                          // "Use it here"

@@ -7,7 +7,7 @@ const live = process.env.SITE; // SITE=https://... tests a published copy instea
 const site = live ?? 'http://127.0.0.1:4174/';
 
 export default defineConfig({
-  testDir: 'tests', testMatch: '*.spec.ts', workers: 1, timeout: 60_000, reporter: 'list',
+  testDir: 'tests', testMatch: '*.spec.ts', workers: 1, timeout: live ? 240_000 : 60_000, reporter: 'list',
   forbidOnly: !!process.env.CI,
   use: { baseURL: site },
   webServer: live ? undefined : { command: 'npm start', url: site, reuseExistingServer: false },

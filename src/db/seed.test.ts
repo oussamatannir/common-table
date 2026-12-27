@@ -1,12 +1,19 @@
+import { statSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { build, localDate, open, state } from './build.ts';
+import { ENGINE_BYTES } from './protocol.ts';
 import { data, lina, maya, rami, rows, seeded, TODAY, MONDAY } from './testing.ts';
 
 let db: PGlite;
 beforeAll(async () => { db = (await seeded()).base; }, 60000);
 
 describe('seed', () => {
+  test('the download percentage is worked out from the real file sizes', () => {
+    const size = (file: string) => statSync(`node_modules/@electric-sql/pglite/dist/${file}`).size;
+    expect(ENGINE_BYTES).toBe(size('pglite.wasm') + size('initdb.wasm') + size('pglite.data'));
+  });
+
   test('a second visit finds the database current and builds nothing', async () => {
     expect(await state(db)).toBe('current');
     await db.query(`update app.meta set version = 'old'`);

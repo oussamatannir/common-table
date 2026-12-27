@@ -7,7 +7,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { runAction, WRITES } from './actions.ts';
 import { build, localDate, open, state } from './build.ts';
 import { toDbError } from './errors.ts';
-import { STORE, type FromWorker, type ToWorker } from './protocol.ts';
+import { ENGINE_BYTES, STORE, type FromWorker, type ToWorker } from './protocol.ts';
 
 let db: PGlite | undefined;
 let queue: Promise<unknown> = Promise.resolve();
@@ -15,10 +15,13 @@ const changed = new Set<string>();
 
 const send = (message: FromWorker) => postMessage(message);
 
-async function download(url: string): Promise<ArrayBuffer> {
+async function download(url: string, arrived: (bytes: number) => void): Promise<ArrayBuffer> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not download the database engine (${response.status})`);
-  return response.arrayBuffer();
+  const counted = response.body!.pipeThrough(new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(chunk, out) { arrived(chunk.byteLength); out.enqueue(chunk); },
+  }));
+  return new Response(counted).arrayBuffer();
 }
 
 /** relaxedDurability keeps reads quick; after a write we wait until IndexedDB really has it. */
@@ -29,7 +32,16 @@ async function boot(firstVisit: boolean): Promise<void> {
   let downloaded = false;
   try {
     step('download');
-    const [wasm, initdb, data] = await Promise.all([download(wasmUrl), download(initdbUrl), download(dataUrl)]);
+    let bytes = 0;
+    let shown = 0;
+    const arrived = (more: number) => {
+      bytes += more;
+      const percent = Math.min(100, Math.floor((bytes / ENGINE_BYTES) * 100));
+      if (percent === shown) return;
+      shown = percent;
+      send({ type: 'boot', boot: { step: 'download', firstVisit, percent } });
+    };
+    const [wasm, initdb, data] = await Promise.all([wasmUrl, initdbUrl, dataUrl].map((url) => download(url, arrived))) as [ArrayBuffer, ArrayBuffer, ArrayBuffer];
     const pgliteWasmModule = await WebAssembly.compile(wasm);
     const initdbWasmModule = await WebAssembly.compile(initdb);
     downloaded = true;

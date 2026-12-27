@@ -4,6 +4,8 @@
 
 ![A dietitian planning one client's week, with a plate for each planned meal](docs/week.jpg)
 
+**[Open Common Table](https://common-table-eight.vercel.app)**
+
 There is no server and no account. You pick a seat and use the app. A change made in one seat shows up in the other two.
 
 | Welcome | Try to break it |

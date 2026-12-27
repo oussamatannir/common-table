@@ -17,7 +17,7 @@ export async function open(browser: Browser, info: TestInfo): Promise<Visit> {
   context.on('weberror', (e) => problems.push(`page error: ${e.error().message}`));
   const page = await context.newPage();
   await page.goto('./');
-  await expect(heading(page, 'Three people, one table')).toBeVisible({ timeout: 45_000 });
+  await expect(heading(page, 'Three people, one table')).toBeVisible({ timeout: process.env.SITE ? 200_000 : 45_000 });
   return { context, page, problems };
 }
 
