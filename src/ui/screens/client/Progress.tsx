@@ -67,7 +67,7 @@ function View({ view }: { view: WeekView }) {
         <h2 id="hist">Your weight log</h2>
         {weights.length ? (
           <>
-            <WeightChart points={weights.slice(-12)} height={220} />
+            <WeightChart points={weights.slice(-12)} />
             <ul tabIndex={0} aria-label="Entries, newest first">
               {[...weights].reverse().map((p) => (
                 <li key={p.day}><span>{p.day === today ? 'Today' : fullDay(p.day)}</span><b>{kg(p.kg)} kg</b></li>

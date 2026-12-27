@@ -7,7 +7,10 @@ create role app_client    nologin;
 create role app_kitchen   nologin;
 create role app_reader    nologin;  -- the question box: may look, may never write
 
--- Identity is set before the role is taken, and no role can change it afterwards.
+-- Identity (app.user_id) is set first, then the role is taken. This is not a lock: SQL run as
+-- one of these roles could still `set local app.user_id` or `reset role`. The screens only send
+-- their own fixed statements. The question box is the one place that runs typed SQL, and there
+-- neither can be written: the text has to be a query, and set_config is revoked.
 revoke execute on function pg_catalog.set_config(text, text, boolean) from public;
 revoke update on pg_catalog.pg_settings from public;
 
@@ -31,25 +34,34 @@ grant select on person, dietitian, cook, client, client_allergy, plan_entry, vis
                 client_card, plan_detail, visit_detail, client_overview, client_attention,
                 recipe_book, ingredient_card
   to app_dietitian;
-grant insert, delete on plan_entry to app_dietitian;
+-- Who did something, and when, is filled in by the database. The insert grants below leave
+-- those columns out, so no role can name another person or another time.
+alter table message        alter column sender_id set default app.uid(), alter column sent_at set default app.now();
+alter table stock_delivery alter column received_by set default app.uid(), alter column received_on set default app.today();
+alter table meal           alter column created_by set default app.uid();
+
+grant insert (client_id, day, slot, meal_id), delete on plan_entry to app_dietitian;
 grant update (meal_id, note, status) on plan_entry to app_dietitian;
 grant update (status) on visit to app_dietitian;
-grant insert on message to app_dietitian;
-grant insert, update, delete on meal, meal_slot, meal_ingredient to app_dietitian;
+grant insert (recipient_id, body) on message to app_dietitian;
+grant insert (slug, name, description), update (name, description, active), delete on meal to app_dietitian;
+grant insert, update, delete on meal_slot, meal_ingredient to app_dietitian;
 
 -- Client: their own rows.
 grant select on person, client, client_allergy, plan_entry, visit, weight_log, message,
                 client_card, plan_detail, visit_detail
   to app_client;
 grant update (meal_id, note, status) on plan_entry to app_client;
-grant insert on visit, message, weight_log to app_client;
+grant insert (client_id, dietitian_id, starts_at, note) on visit to app_client;
+grant insert (recipient_id, body) on message to app_client;
+grant insert on weight_log to app_client; -- the policy below holds it to their own row, today
 grant update (kg) on weight_log to app_client;
 
 -- Kitchen: tickets and stock. Nothing about weights, messages or visits.
 grant select on kitchen_ticket, stock_line, plan_entry to app_kitchen;
 grant update (status) on plan_entry to app_kitchen;
 grant update (stock) on ingredient to app_kitchen;
-grant select, insert on stock_delivery to app_kitchen;
+grant select, insert (ingredient_id, quantity) on stock_delivery to app_kitchen;
 
 -- The question box reads everything except what people wrote to each other.
 grant select on clock, person, dietitian, cook, client, allergen, client_allergy, ingredient, ingredient_allergen,
@@ -101,8 +113,9 @@ create policy dietitian_removes on plan_entry for delete to app_dietitian
   using (app.is_my_client(client_id) and status in ('planned', 'skipped') and day >= app.today());
 
 create policy client_reads on plan_entry for select to app_client using (client_id = app.uid());
+-- a client may also take back a skip, for as long as that day is open
 create policy client_changes on plan_entry for update to app_client
-  using (client_id = app.uid() and status = 'planned' and day >= app.today())
+  using (client_id = app.uid() and status in ('planned', 'skipped') and day >= app.today())
   with check (client_id = app.uid() and status in ('planned', 'skipped'));
 
 create policy kitchen_reads on plan_entry for select to app_kitchen using (true);

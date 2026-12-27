@@ -47,20 +47,15 @@ function View({ data }: { data: DietitianToday }) {
     }
   }
 
-  const past = (v: Visit) => v.startsAt.slice(0, 10) < data.today;
   const tasks: Task[] = [
-    ...data.requests.map((v): Task => ({ key: `v${v.visitId}`, name: v.clientName, visit: v, why: <>{past(v) ? 'Asked' : 'Asks'} for a visit on <b>{dayTime(v.startsAt)}</b>{v.note ? <>: “{v.note}”</> : null}{past(v) ? '. That day has passed.' : ''}</> })),
-    ...data.attention.map((a): Task => ({ key: `${a.kind}${a.clientId}`, name: a.clientName, item: a, why: a.detail.replace(/\b1 days\b/, '1 day') })),
+    ...data.requests.map((v): Task => ({ key: `v${v.visitId}`, name: v.clientName, visit: v, why: <>Asks for a visit on <b>{dayTime(v.startsAt)}</b>{v.note ? <>: “{v.note}”</> : null}</> })),
+    ...data.attention.map((a): Task => ({ key: `${a.kind}${a.clientId}`, name: a.clientName, item: a, why: a.detail })),
   ];
 
   const actions = (t: Task, lead: boolean) => {
     const variant = lead ? 'press' : 'quiet';
     if ('visit' in t) {
       const v = t.visit;
-      if (past(v))
-        return (
-          <Button small={!lead} variant={variant} onClick={() => reply(v, false)} disabled={answer.busy} aria-label={`Close the request from ${t.name}`}>Close request</Button>
-        );
       return declining === v.visitId ? (
         <>
           <span className="sure">Decline it?</span>

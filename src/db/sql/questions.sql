@@ -174,10 +174,13 @@ left join message m on c.person_id in (m.sender_id, m.recipient_id)
 group by p.full_name, d.full_name
 order by messages desc, client;
 
--- id: allergies
--- question: Which allergies does the kitchen have to watch for most?
-select a.name as allergen, count(*) as clients
-from client_allergy ca
-join allergen a using (allergen_id)
-group by a.name
-order by clients desc, allergen;
+-- id: popular-week
+-- question: Which meals is the kitchen planning to cook most this week?
+select m.name as meal, count(*) as times_planned
+from plan_entry e
+join meal m using (meal_id)
+where e.status <> 'skipped'
+  and e.day between app.week_start(app.today()) and app.week_start(app.today()) + 6
+group by m.name
+order by times_planned desc, meal
+limit 12;

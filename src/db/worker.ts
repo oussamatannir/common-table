@@ -71,6 +71,13 @@ async function run(message: Extract<ToWorker, { type: 'run' }>): Promise<void> {
   }
 }
 
+// relaxedDurability also saves in the background without waiting. Queries keep running meanwhile, so a
+// temporary file can vanish under that copy (ErrnoError, seen in Safari's engine). Nothing is lost:
+// every write is followed by flush() above, which is awaited and holds queries back until it is done.
+addEventListener('unhandledrejection', (event) => {
+  if ((event.reason as { name?: string } | null)?.name === 'ErrnoError') event.preventDefault();
+});
+
 onmessage = (event: MessageEvent<ToWorker>) => {
   const message = event.data;
   queue = queue.then(async () => {

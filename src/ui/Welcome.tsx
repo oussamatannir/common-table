@@ -1,5 +1,7 @@
+import { useSession } from './data.ts';
 import { Button, Fork, Knife, Mark, Plate } from './kit/index.ts';
 import { go, href } from './router.ts';
+import { SEEN } from './Tips.tsx';
 import './welcome.css';
 
 const PLACES = [
@@ -9,6 +11,17 @@ const PLACES = [
 ] as const;
 
 export function Welcome() {
+  const { people } = useSession();
+  /** Maya's first visit opens on Lina's week, where the next step is waiting. After that she starts at Today. */
+  function sit(seat: (typeof PLACES)[number]['seat'], home: string) {
+    const lina = people.find((p) => p.name === 'Lina Farah');
+    if (seat === 'dietitian' && lina && !localStorage.getItem(SEEN.maya)) {
+      localStorage.setItem(SEEN.maya, 'yes');
+      return go('dietitian', 'clients', lina.personId);
+    }
+    go(seat, home);
+  }
+
   return (
     <main className="welcome seats" tabIndex={-1}>
       <header>
@@ -19,14 +32,14 @@ export function Welcome() {
       <div className="tabletop">
         {PLACES.map((p, i) => (
           <section key={p.seat} className={`place place-${p.seat}`} aria-labelledby={`p-${p.seat}`}>
-            <div className="setting" aria-hidden="true" onClick={() => go(p.seat, p.home)}>
+            <div className="setting" aria-hidden="true" onClick={() => sit(p.seat, p.home)}>
               <Fork />
               <span className="mat"><Plate slug={p.slug} name={p.name} /></span>
               <Knife />
             </div>
             <h2 id={`p-${p.seat}`}>{p.name}, {p.title}</h2>
             <p>{p.does}</p>
-            <Button variant={i === 0 ? 'press' : 'quiet'} onClick={() => go(p.seat, p.home)}>Sit as {p.name}</Button>
+            <Button variant={i === 0 ? 'press' : 'quiet'} onClick={() => sit(p.seat, p.home)}>Sit as {p.name}</Button>
           </section>
         ))}
         <div className="dish">

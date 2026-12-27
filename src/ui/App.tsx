@@ -5,6 +5,7 @@ import { loadDb, SessionContext, useAction } from './data.ts';
 import { go, useRoute, type Seat } from './router.ts';
 import { SEATS } from './screens.ts';
 import { Shell } from './Shell.tsx';
+import { forgetSeen } from './Tips.tsx';
 import { Welcome } from './Welcome.tsx';
 
 const SEAT_KEY = 'common-table.seat';
@@ -68,6 +69,7 @@ function Ready() {
           onReset={async () => {
             await (await loadDb()).reset();
             localStorage.removeItem(SEAT_KEY);
+            forgetSeen();
             go();
           }}
         />

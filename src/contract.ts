@@ -65,7 +65,7 @@ export interface Actions {
   // dietitian
   dietitianToday: [NoArgs, DietitianToday];
   clients: [NoArgs, ClientSummary[]];
-  placeMeal: [{ clientId: number; day: Day; slot: Slot; mealId: number }, PlanEntry]; // dietitian anywhere from today; client only to replace a planned entry
+  placeMeal: [{ clientId: number; day: Day; slot: Slot; mealId: number }, PlanEntry]; // dietitian anywhere from today; client only to replace a planned or skipped entry (same meal = undo a skip)
   removeEntry: [{ entryId: number }, null];
   fillGaps: [{ clientId: number; weekStart: Day }, PlanEntry[]];     // returns only the entries it added
   answerVisit: [{ visitId: number; accept: boolean }, Visit];

@@ -53,7 +53,7 @@ $$
 declare
   clash record;
 begin
-  select p.full_name as client, m.name as meal, a.name as allergen, e.day
+  select p.full_name as client, m.name as meal, a.name as allergen, e.day, app.is_my_client(e.client_id) as mine
     into clash
   from plan_entry e
   join meal_ingredient mi     using (meal_id)
@@ -64,10 +64,15 @@ begin
   join person p               on p.person_id = e.client_id
   where e.status in ('planned', 'cooking', 'ready')
     and e.day >= app.today()
-  order by e.day
+  order by app.is_my_client(e.client_id) desc, e.day -- the caller's own clients are named first
   limit 1;
 
   if found then
+    -- a dietitian is told nothing about another dietitian's client
+    if current_setting('role') = 'app_dietitian' and not clash.mine then
+      raise exception 'This would make a planned meal unsafe for a client of another dietitian.'
+        using errcode = 'CT001', hint = 'Ask that dietitian to replace the meal, or leave the recipe as it is.';
+    end if;
     raise exception 'This would make a planned meal unsafe. % has % on % and is allergic to %.',
       clash.client, clash.meal, to_char(clash.day, 'FMDay DD Mon'), clash.allergen
       using errcode = 'CT001', hint = 'Replace that meal on the plan first, then try again.';
@@ -167,7 +172,8 @@ $$;
 create trigger not_in_the_past before insert on visit
   for each row execute function app.refuse_past_visit();
 
--- Closing the day: cooked food is served, untouched meals are skipped, the clock moves on.
+-- Closing the day: cooked food is served, untouched meals are skipped, the clock moves on,
+-- and a visit request nobody answered in time is declined.
 create function app.close_day() returns date
 language plpgsql security definer set search_path = public, pg_temp as
 $$
@@ -176,6 +182,7 @@ begin
   update plan_entry set status = 'ready'   where day = app.today() and status = 'cooking';
   update plan_entry set status = 'served'  where day = app.today() and status = 'ready';
   update clock set today = today + 1;
+  update visit set status = 'declined' where status = 'requested' and starts_at < app.today();
   return app.today();
 end
 $$;

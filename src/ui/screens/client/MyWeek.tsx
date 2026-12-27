@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Day, PlanEntry, Slot, TicketStatus, WeekView } from '../../../contract.ts';
 import { useActor, useAction, useSession, useWrite } from '../../data.ts';
 import { addDays, explain, list, num, shortDay, SLOT_NAME, SLOTS, weekday } from '../../format.ts';
@@ -23,7 +23,7 @@ function View({ view }: { view: WeekView }) {
   const [day, setDay] = useState<Day>(days.includes(today) ? today : weekStart);
   const [said, setSaid] = useState<Said | null>(null);
   const [swapping, setSwapping] = useState<PlanEntry | null>(null);
-  const [skipping, setSkipping] = useState<PlanEntry | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [noting, setNoting] = useState<PlanEntry | null>(null);
   const [note, setNote] = useState('');
   const place = useWrite('placeMeal');
@@ -53,13 +53,30 @@ function View({ view }: { view: WeekView }) {
     }
   }
 
-  async function confirmSkip(entry: PlanEntry) {
-    setSkipping(null);
+  /** The pressed button is replaced, so focus moves to the one that took its place. */
+  const refocus = (entryId: number) => requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-entry="${entryId}"] button`)?.focus());
+
+  const unskip = async (entry: PlanEntry) => {
+    await place.run({ clientId: client.clientId, day: entry.day, slot: entry.slot, mealId: entry.mealId });
+    refocus(entry.entryId);
+  };
+
+  async function skipMeal(entry: PlanEntry) {
     try {
       await skip.run({ entryId: entry.entryId });
-      setSaid({ tone: 'done', title: 'Skipped', body: `The kitchen will not cook ${entry.mealName}.`, kitchen: true });
+      setSaid({ tone: 'done', title: 'Skipped', body: `The kitchen will not cook ${entry.mealName}.`, kitchen: true, undo: () => unskip(entry) });
+      refocus(entry.entryId);
     } catch (e) {
       refuse(e, 'The meal is unchanged.');
+    }
+  }
+
+  async function takeBack(entry: PlanEntry) {
+    try {
+      await unskip(entry);
+      setSaid({ tone: 'done', title: 'Back on your plan', body: `The kitchen has ${entry.mealName} again.`, kitchen: true });
+    } catch (e) {
+      refuse(e, 'The meal stays skipped.');
     }
   }
 
@@ -91,7 +108,7 @@ function View({ view }: { view: WeekView }) {
   const unsafe = choices.filter((m) => m.blockedBy.length).length;
 
   return (
-    <div className="my-week">
+    <div className="my-week" ref={root}>
       <header>
         <h1>{isToday ? `Today, ${weekday(day)}` : weekday(day)}</h1>
         {!isToday && <Button variant="plain" small onClick={() => (setDay(today), setSaid(null))}>Back to today</Button>}
@@ -141,11 +158,15 @@ function View({ view }: { view: WeekView }) {
                         <Button small variant="plain" onClick={() => setNoting(null)}>Cancel</Button>
                       </div>
                     </form>
+                  ) : e?.status === 'skipped' && e.day >= today ? (
+                    <div className="acts" data-entry={e.entryId}>
+                      <Button small onClick={() => takeBack(e)} disabled={place.busy} aria-label={`Undo skip ${slot}`}>Undo skip</Button>
+                    </div>
                   ) : canChange ? (
-                    <div className="acts">
+                    <div className="acts" data-entry={e.entryId}>
                       <Button small onClick={() => setSwapping(e)} aria-label={`Swap ${slot}`}>Swap</Button>
                       <Button small variant="plain" onClick={() => (setNoting(e), setNote(e.note ?? ''))}>{e.note ? 'Edit note' : 'Add a note'}</Button>
-                      <Button small variant="plain" onClick={() => setSkipping(e)} aria-label={`Skip ${slot}`}>Skip</Button>
+                      <Button small variant="plain" onClick={() => skipMeal(e)} disabled={skip.busy} aria-label={`Skip ${slot}`}>Skip</Button>
                     </div>
                   ) : null}
                 </div>
@@ -185,17 +206,6 @@ function View({ view }: { view: WeekView }) {
             </ul>
             {!safe.length && <p>No other safe meal is in stock for {swapping.slot}. Ask {dietitian}.</p>}
             {unsafe > 0 && <p className="left-out">{unsafe} {unsafe === 1 ? 'meal is' : 'meals are'} left out because of your {list(client.allergies)} allergy.</p>}
-          </>
-        )}
-      </Dialog>
-      <Dialog open={!!skipping} onClose={() => setSkipping(null)} title={skipping ? `Skip ${skipping.slot}?` : 'Skip?'}>
-        {skipping && (
-          <>
-            <p>The kitchen will not cook {skipping.mealName}. You cannot undo this yourself; {dietitian} can plan it again.</p>
-            <div className="dialog-actions">
-              <Button variant="press" onClick={() => setSkipping(null)}>Keep it</Button>
-              <Button onClick={() => confirmSkip(skipping)}>Skip this meal</Button>
-            </div>
           </>
         )}
       </Dialog>

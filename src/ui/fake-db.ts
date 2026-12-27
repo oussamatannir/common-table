@@ -12,13 +12,13 @@ const MEALS: WeekView['meals'] = (
     ['yogurt-berries', 'Yogurt, berries and oats', 'b', 380, ['Milk'], 14], ['avocado-egg-toast', 'Avocado and egg toast', 'b', 420, ['Egg', 'Gluten'], 9],
     ['apple-porridge', 'Apple cinnamon porridge', 'b', 350, ['Gluten'], 20], ['almond-granola', 'Almond granola bowl', 'b', 410, ['Tree nuts', 'Milk'], 11],
     ['shakshuka', 'Shakshuka', 'b', 390, ['Egg'], 8], ['banana-pancakes', 'Banana pancakes', 'b', 460, ['Egg', 'Gluten'], 0],
-    ['lemon-chicken', 'Lemon chicken and green beans', 'ld', 510, [], 8], ['lentil-soup', 'Red lentil soup', 'ld', 460, [], 16],
-    ['quinoa-salad', 'Quinoa and vegetable salad', 'ld', 480, [], 12], ['halloumi-salad', 'Grilled halloumi salad', 'ld', 540, ['Milk'], 7],
+    ['lemon-chicken', 'Lemon chicken and green beans', 'ld', 510, [], 8], ['lentil-soup', 'Lentil and vegetable soup', 'ld', 460, [], 16],
+    ['quinoa-salad', 'Quinoa and vegetable salad', 'ld', 480, [], 12], ['halloumi-salad', 'Halloumi and mushroom salad', 'ld', 540, ['Milk'], 7],
     ['herb-salmon', 'Baked salmon with herbs', 'ld', 620, ['Fish'], 3], ['chickpea-curry', 'Chickpea curry and rice', 'ld', 590, [], 13],
     ['beef-peppers', 'Beef and pepper stir-fry', 'ld', 640, [], 6], ['walnut-pesto-pasta', 'Walnut pesto pasta', 'ld', 660, ['Tree nuts', 'Gluten', 'Milk'], 10],
     ['fattoush', 'Fattoush', 'ld', 340, ['Gluten'], 15], ['tuna-nicoise', 'Tuna nicoise salad', 'ld', 500, ['Fish', 'Egg'], 5],
-    ['shrimp-rice', 'Garlic shrimp and rice', 'ld', 560, ['Shellfish'], 6], ['stuffed-peppers', 'Stuffed peppers', 'ld', 520, [], 9],
-    ['chicken-skewers', 'Chicken skewers and salad', 'ld', 530, [], 11], ['falafel-plate', 'Falafel plate with tahini', 'ld', 610, ['Sesame'], 10],
+    ['shrimp-rice', 'Shrimp and artichoke rice', 'ld', 560, ['Shellfish'], 6], ['stuffed-peppers', 'Stuffed peppers', 'ld', 520, [], 9],
+    ['chicken-skewers', 'Chicken skewers and rice', 'ld', 530, [], 11], ['falafel-plate', 'Falafel plate with tahini', 'ld', 610, ['Sesame'], 10],
   ] as M[]
 ).map(([slug, name, s, kcal, allergens, portionsLeft], i) => ({
   mealId: i + 1, slug, name, description: '', slots: (s === 'b' ? ['breakfast'] : ['lunch', 'dinner']) as Slot[], kcal, proteinG: 0, carbsG: 0, fatG: 0, cost: 0, allergens, portionsLeft,

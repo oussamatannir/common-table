@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Day, Slot, StockLine, Ticket } from '../../../contract.ts';
 import { isDbError, useAction, useSession, useWrite } from '../../data.ts';
 import { addDays, fullDay, list, num, SLOT_NAME, SLOTS } from '../../format.ts';
@@ -14,6 +14,18 @@ const LANES: { id: Lane; title: string; empty: string }[] = [
 ];
 /** The client seat of the demo. */
 const CLIENT_SEAT = 'Lina Farah';
+/** Wide but short windows get compact tickets. service.css uses the same query. */
+const SHORT = '(min-width: 901px) and (max-height: 700px)';
+function useShort() {
+  return useSyncExternalStore(
+    (changed) => {
+      const query = matchMedia(SHORT);
+      query.addEventListener('change', changed);
+      return () => query.removeEventListener('change', changed);
+    },
+    () => matchMedia(SHORT).matches,
+  );
+}
 const NEXT = {
   planned: { to: 'cooking', label: 'Start cooking' },
   cooking: { to: 'ready', label: 'Mark ready' },
@@ -62,7 +74,8 @@ export default function Service() {
             label: (
               <>
                 {SLOT_NAME[s]}
-                {fresh && <small>{open(s) ? <>{open(s)}<span className="sr"> to go</span></> : 'done'}</small>}
+                {/* the badge keeps its place while the day loads, so the buttons do not move under the pointer */}
+                <small>{!fresh ? '\u00a0' : open(s) ? <>{open(s)}<span className="sr"> to go</span></> : 'done'}</small>
               </>
             ),
           }))}
@@ -96,6 +109,7 @@ function Pass({ tickets, stock, live, past }: { tickets: Ticket[]; stock: StockL
   const [last, setLast] = useState<Last | null>(null);
   const [refused, setRefused] = useState<{ entryId: number; message: string; hint?: string } | null>(null);
   const [done, setDone] = useState(false);
+  const compact = useShort();
   const root = useRef<HTMLDivElement>(null);
   const follow = useRef<{ lane: Lane; index: number; entryId: number } | null>(null);
 
@@ -161,6 +175,26 @@ function Pass({ tickets, stock, live, past }: { tickets: Ticket[]; stock: StockL
 
   const seeAs = last?.ticket.clientName === CLIENT_SEAT ? { label: `See it as ${CLIENT_SEAT.split(' ')[0]}`, act: () => go('client', 'week') } : { label: 'See it as the dietitian', act: () => go('dietitian', 'today') };
 
+  const confirmation = last && (
+    <Notice
+      tone="done"
+      title={last.taken.length ? 'Taken out of stock' : last.ticket.status === 'served' ? 'Served' : 'Ready to serve'}
+      actions={<Button small onClick={seeAs.act}>{seeAs.label}</Button>}
+    >
+      {last.ticket.mealName} for {last.ticket.clientName}.
+      {last.taken.length > 0 && (
+        <span className="taken">
+          {last.taken.map((i) => (
+            <span key={i.name}>
+              <b>{i.name}</b>
+              <span>{num(i.before)} <span aria-hidden="true">→</span><span className="sr">to</span> {num(have.get(i.name)?.stock ?? i.before - i.quantity)} {i.unit}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </Notice>
+  );
+
   return (
     <div className="pass" ref={root}>
       <div className="lanes">
@@ -179,43 +213,31 @@ function Pass({ tickets, stock, live, past }: { tickets: Ticket[]; stock: StockL
               )}
             </header>
             <div className="lane-scroll">
-              {last?.lane === lane.id && (
-                <Notice
-                  tone="done"
-                  title={last.taken.length ? 'Taken out of stock' : last.ticket.status === 'served' ? 'Served' : 'Ready to serve'}
-                  actions={<Button small onClick={seeAs.act}>{seeAs.label}</Button>}
-                >
-                  {last.ticket.mealName} for {last.ticket.clientName}.
-                  {last.taken.length > 0 && (
-                    <span className="taken">
-                      {last.taken.map((i) => (
-                        <span key={i.name}>
-                          <b>{i.name}</b>
-                          <span>{num(i.before)} <span aria-hidden="true">→</span><span className="sr">to</span> {num(have.get(i.name)?.stock ?? i.before - i.quantity)} {i.unit}</span>
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                </Notice>
-              )}
+              {!compact && last?.lane === lane.id && confirmation}
               {lanes[lane.id].length ? <ul>{lanes[lane.id].map(card)}</ul> : <p className="lane-empty">{lane.empty}</p>}
             </div>
           </section>
         ))}
       </div>
-      {finished.length > 0 && (
-        <div className={`finished${done ? ' open' : ''}`}>
-          <button type="button" aria-expanded={done} onClick={() => setDone(!done)}>
-            {done ? 'Hide' : 'Show'} finished ({finished.length})
-          </button>
-          <ul tabIndex={done ? 0 : -1}>
-            {finished.map((t) => (
-              <li key={t.entryId}>
-                <b>{t.mealName}</b> {t.clientName}
-                <em>{t.status}</em>
-              </li>
-            ))}
-          </ul>
+      {(finished.length > 0 || (compact && last)) && (
+        <div className="pass-foot">
+          {/* On short windows the confirmation sits under the lanes, so no ticket moves down. */}
+          {compact && confirmation}
+          {finished.length > 0 && (
+            <div className={`finished${done ? ' open' : ''}`}>
+              <button type="button" aria-expanded={done} onClick={() => setDone(!done)}>
+                {done ? 'Hide' : 'Show'} finished ({finished.length})
+              </button>
+              <ul tabIndex={done ? 0 : -1}>
+                {finished.map((t) => (
+                  <li key={t.entryId}>
+                    <b>{t.mealName}</b> {t.clientName}
+                    <em>{t.status}</em>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -6,6 +6,7 @@ import { fullDay } from './format.ts';
 import { Button, Dialog, Mark, More } from './kit/index.ts';
 import { href, type Route, type Seat } from './router.ts';
 import { SEATS } from './screens.ts';
+import { SEEN, ThingsDialog, TryLine } from './Tips.tsx';
 import './shell.css';
 
 export function Shell({ route, onReset }: { route: Route; onReset: () => Promise<void> }) {
@@ -30,22 +31,30 @@ export function Shell({ route, onReset }: { route: Route; onReset: () => Promise
     }
   }, [path]);
 
+  // The line belongs to the first screen this browser ever opens, and leaves with it.
+  const [line, setLine] = useState(() => (localStorage.getItem(SEEN.tips) ? null : path));
+  const [things, setThings] = useState(false);
+  useEffect(() => localStorage.setItem(SEEN.tips, 'shown'), []);
+  if (line !== null && line !== path) setLine(null);
+
   const View = route.params.length && screen.detail ? screen.detail : screen.view;
 
   return (
     <ActorContext value={actor}>
       <div className="shell">
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the screen</a>
-        <Header seatId={route.seat!} screenId={screen.id} onReset={onReset} />
+        <Header seatId={route.seat!} screenId={screen.id} onReset={onReset} onThings={() => setThings(true)} />
+        {line === path && <TryLine onOpen={() => setThings(true)} onDismiss={() => { setLine(null); main.current?.focus({ preventScroll: true }); }} />}
         <main id="main" ref={main} tabIndex={-1} aria-label={screen.label}>
           <View key={`${route.seat}/${screen.id}/${route.params[0] ?? ''}`} />
         </main>
+        <ThingsDialog open={things} onClose={() => setThings(false)} />
       </div>
     </ActorContext>
   );
 }
 
-function Header({ seatId, screenId, onReset }: { seatId: Seat; screenId: string; onReset: () => Promise<void> }) {
+function Header({ seatId, screenId, onReset, onThings }: { seatId: Seat; screenId: string; onReset: () => Promise<void>; onThings: () => void }) {
   const session = useSession();
   const nextDay = useWrite('nextDay');
   const [dialog, setDialog] = useState<'behind' | 'about' | 'reset' | null>(null);
@@ -53,9 +62,12 @@ function Header({ seatId, screenId, onReset }: { seatId: Seat; screenId: string;
   const [failed, setFailed] = useState('');
   const close = () => setDialog(null);
   const menu = useRef<HTMLDivElement>(null);
-  const pick = (d: 'about' | 'reset') => {
+  const more = useRef<HTMLButtonElement>(null);
+  /** A menu item disappears with the menu, so the dialog is opened from the button: focus has somewhere to return to. */
+  const pick = (open: () => void) => {
     menu.current?.hidePopover();
-    setDialog(d);
+    more.current?.focus();
+    open();
   };
 
   return (
@@ -84,10 +96,11 @@ function Header({ seatId, screenId, onReset }: { seatId: Seat; screenId: string;
         <span className="long">Behind this screen</span>
         <span className="short" aria-hidden="true">SQL</span>
       </Button>
-      <button type="button" className="icon-btn more" popoverTarget="more-menu" aria-label="More"><More /></button>
+      <button type="button" ref={more} className="icon-btn more" popoverTarget="more-menu" aria-label="More"><More /></button>
       <div id="more-menu" popover="auto" ref={menu} className="menu">
-        <button type="button" onClick={() => pick('about')}>About</button>
-        <button type="button" onClick={() => pick('reset')}>Start over</button>
+        <button type="button" onClick={() => pick(onThings)}>Three things to try</button>
+        <button type="button" onClick={() => pick(() => setDialog('about'))}>About</button>
+        <button type="button" onClick={() => pick(() => setDialog('reset'))}>Start over</button>
       </div>
 
       <BehindDrawer open={dialog === 'behind'} onClose={close} />

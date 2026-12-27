@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { WeightPoint } from '../../contract.ts';
 import { dayMonth, kg } from '../format.ts';
 
-function useWidth(fallback: number) {
+function useSize(fallback: number) {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(fallback);
-  useEffect(() => {
-    const observer = new ResizeObserver(([e]) => e && setWidth(Math.max(60, Math.round(e.contentRect.width))));
+  const [size, setSize] = useState({ width: fallback, height: 0 });
+  // measured before the first paint: the guessed width would stick out of a narrow screen for a frame
+  useLayoutEffect(() => {
+    const { clientWidth, clientHeight } = ref.current!;
+    if (clientWidth) setSize({ width: clientWidth, height: clientHeight });
+    const observer = new ResizeObserver(([e]) => e && setSize({ width: Math.max(60, Math.round(e.contentRect.width)), height: Math.round(e.contentRect.height) }));
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
-  return [ref, width] as const;
+  return [ref, size.width, size.height] as const;
 }
 
 const describe = (points: WeightPoint[]) => `Weight: ${points.map((p) => `${dayMonth(p.day)} ${kg(p.kg)} kg`).join(', ')}`;
@@ -26,7 +29,7 @@ function scale(points: WeightPoint[], width: number, top: number, height: number
 
 /** A small trend line with no axes. */
 export function Sparkline({ points, height = 34 }: { points: WeightPoint[]; height?: number }) {
-  const [ref, width] = useWidth(160);
+  const [ref, width] = useSize(160);
   if (!points.length) return null;
   const { x, y, line } = scale(points, width, 5, height - 10, 5);
   const last = points.length - 1;
@@ -40,9 +43,10 @@ export function Sparkline({ points, height = 34 }: { points: WeightPoint[]; heig
   );
 }
 
-/** The full chart: values above the points, dates below. */
-export function WeightChart({ points, height = 220 }: { points: WeightPoint[]; height?: number }) {
-  const [ref, width] = useWidth(480);
+/** The full chart: values above the points, dates below. It is as tall as its box, so the box sets the height. */
+export function WeightChart({ points }: { points: WeightPoint[] }) {
+  const [ref, width, boxHeight] = useSize(480);
+  const height = Math.max(160, boxHeight || 220);
   const { x, y, line } = scale(points, width, 30, height - 60, 26);
   const every = Math.ceil(points.length / Math.max(2, Math.floor(width / 64)));
   const last = points.length - 1;

@@ -2,11 +2,10 @@ import { useState } from 'react';
 import type { StockLine } from '../../../contract.ts';
 import { isDbError, useAction, useWrite } from '../../data.ts';
 import { num } from '../../format.ts';
-import { Button, Empty, Notice, Segmented, Skeleton } from '../../kit/index.ts';
+import { Button, Empty, Notice, Skeleton } from '../../kit/index.ts';
 import { go } from '../../router.ts';
 import './stock.css';
 
-type Filter = 'short' | 'buy' | 'all';
 const shortBy = (l: StockLine) => Math.max(0, l.reserved - l.stock);
 const money = (n: number) => `$${n.toFixed(2)}`;
 /** Whole grams, rounded so that a part gram still counts. */
@@ -15,7 +14,7 @@ const amount = (n: number) => num(Math.ceil(n - 0.001));
 export default function Stock() {
   const stock = useAction('stock', {});
   const receive = useWrite('receiveDelivery');
-  const [filter, setFilter] = useState<Filter | null>(null);
+  const [showRest, setShowRest] = useState(false);
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [said, setSaid] = useState<{ tone: 'done' | 'refused'; title: string; body: string } | null>(null);
   const [filled, setFilled] = useState<number[]>([]);
@@ -27,8 +26,6 @@ export default function Stock() {
   const lines = [...stock.data].sort((a, b) => Number(shortBy(b) > 0) - Number(shortBy(a) > 0) || Number(b.toBuy > 0) - Number(a.toBuy > 0) || a.name.localeCompare(b.name));
   const short = lines.filter((l) => shortBy(l) > 0);
   const buy = lines.filter((l) => l.toBuy > 0);
-  const view = filter ?? (short.length ? 'short' : buy.length ? 'buy' : 'all');
-  const shown = view === 'short' ? short : view === 'buy' ? buy : lines;
   const qty = (l: StockLine) => typed[l.ingredientId] ?? String(l.toBuy);
   const arriving = buy.map((l) => ({ ingredientId: l.ingredientId, quantity: Number(qty(l)) })).filter((l) => l.quantity > 0);
   const cost = buy.reduce((t, l) => t + (Math.max(0, Number(qty(l)) || 0) / 100) * l.pricePer100, 0);
@@ -39,46 +36,49 @@ export default function Stock() {
       await receive.run({ lines: arriving });
       setFilled(arriving.map((a) => a.ingredientId));
       setTyped({});
-      setFilter('all');
+      setShowRest(true);
       setSaid({ tone: 'done', title: 'Delivery received', body: `${arriving.length} ${arriving.length === 1 ? 'ingredient' : 'ingredients'} added to stock. Waiting tickets can start now.` });
     } catch (e) {
       setSaid({ tone: 'refused', title: isDbError(e) ? e.message : String(e), body: 'Nothing was added. Check the amounts and try again.' });
     }
   }
 
-  // Rows that just received stock come first, so the change is in view.
-  const ordered = view === 'all' && filled.length ? [...shown].sort((a, b) => Number(filled.includes(b.ingredientId)) - Number(filled.includes(a.ingredientId))) : shown;
+  // One list: what just arrived, then what will run out, then everything else (already sorted: running low first).
+  const arrived = lines.filter((l) => filled.includes(l.ingredientId));
+  const out = short.filter((l) => !filled.includes(l.ingredientId));
+  const rest = lines.filter((l) => !shortBy(l) && !filled.includes(l.ingredientId));
+  const groups = [
+    { id: 'arrived', title: 'Just delivered', lines: arrived },
+    { id: 'short', title: `Will run out this week (${out.length})`, lines: out },
+    { id: 'rest', title: `${out.length || arrived.length ? 'The rest' : 'All ingredients'} (${rest.length})`, lines: rest },
+  ].filter((g) => g.lines.length);
 
   return (
     <div className="stock-screen">
       <section className="levels" aria-labelledby="stock-h">
         <header>
           <h1 id="stock-h">Stock</h1>
-          <Segmented
-            label="Which ingredients"
-            value={view}
-            onChange={setFilter}
-            options={[
-              { value: 'short', label: `Will run out (${short.length})` },
-              { value: 'buy', label: `To buy (${buy.length})` },
-              { value: 'all', label: `All (${lines.length})` },
-            ]}
-          />
           <p className="legend" aria-hidden="true">
             <span><i className="k-stock" />In store</span>
             <span><i className="k-gap" />Missing for this week</span>
             <span><i className="k-need" />Week needs</span>
           </p>
         </header>
-        {ordered.length ? (
-          <ul className="level-list" tabIndex={0} aria-label="Stock levels">
-            {ordered.map((l) => <Level key={l.ingredientId} line={l} fresh={filled.includes(l.ingredientId)} />)}
-          </ul>
-        ) : (
-          <Empty title="Nothing is about to run out" action={<Button onClick={() => setFilter('all')}>Show all ingredients</Button>}>
-            What is in store covers every meal still to be cooked in the next seven days.
-          </Empty>
-        )}
+        <div className="level-list" tabIndex={0} role="region" aria-label="Stock levels">
+          {!short.length && <p className="all-good">Nothing is about to run out. The store covers every meal still to be cooked in the next seven days.</p>}
+          {groups.map((g) => (
+            <div key={g.id} className={`group group-${g.id}${g.id === 'rest' && !showRest && out.length ? ' folded' : ''}`}>
+              <h2>{g.title}</h2>
+              <ul>
+                {g.lines.map((l) => <Level key={l.ingredientId} line={l} fresh={filled.includes(l.ingredientId)} />)}
+              </ul>
+            </div>
+          ))}
+          {/* Narrow screens keep the shopping list within reach until the rest is asked for. */}
+          {out.length > 0 && !showRest && rest.length > 0 && (
+            <Button small className="show-rest" onClick={() => setShowRest(true)}>Show the other {rest.length} ingredients</Button>
+          )}
+        </div>
       </section>
 
       <section className="shopping" aria-labelledby="shop-h">

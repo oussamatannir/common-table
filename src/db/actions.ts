@@ -80,7 +80,7 @@ const handlers: Handlers = {
   messages: (ctx, { withPerson }) => messages(ctx, withPerson),
 
   sendMessage: async (ctx, { to, body }) => {
-    await ctx.query('insert into message (sender_id, recipient_id, body, sent_at) values (app.uid(), $1, btrim($2), app.now())', [to, body]);
+    await ctx.query('insert into message (recipient_id, body) values ($1, btrim($2))', [to, body]);
     return messages(ctx, to);
   },
 
@@ -176,9 +176,9 @@ const handlers: Handlers = {
     let id = mealId;
     if (id === null) {
       id = (await ctx.must<{ meal_id: number }>('Only the dietitian can write meals', `
-        insert into meal (slug, name, description, created_by)
+        insert into meal (slug, name, description)
         values (coalesce(nullif(btrim(regexp_replace(lower($1), '[^a-z0-9]+', '-', 'g'), '-'), ''), 'meal'),
-                btrim($1), btrim($2), app.uid())
+                btrim($1), btrim($2))
         returning meal_id`, [name, description])).meal_id;
     } else {
       await ctx.must('You can only change meals you wrote',
@@ -220,8 +220,8 @@ const handlers: Handlers = {
         from arrived a where i.ingredient_id = a.ingredient_id
         returning i.ingredient_id, a.quantity
       )
-      insert into stock_delivery (ingredient_id, quantity, received_on, received_by)
-      select ingredient_id, quantity, app.today(), app.uid() from added`, [JSON.stringify(lines)]);
+      insert into stock_delivery (ingredient_id, quantity)
+      select ingredient_id, quantity from added`, [JSON.stringify(lines)]);
     return stock(ctx);
   },
 

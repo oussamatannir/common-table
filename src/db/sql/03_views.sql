@@ -101,7 +101,9 @@ join lateral (
   order by w.day desc limit 1
 ) t on t.kg - t.earlier >= 0.8
 union all
-select c.client_id, c.name, 'ending', format('Membership ends in %s days', c.ends_on - app.today())
+select c.client_id, c.name, 'ending',
+       case c.ends_on - app.today() when 0 then 'Membership ends today' when 1 then 'Membership ends tomorrow'
+       else format('Membership ends in %s days', c.ends_on - app.today()) end
 from client_card c
 where c.ends_on - app.today() between 0 and 14
 union all

@@ -1,8 +1,7 @@
 import type { SqlStep } from '../contract.ts';
 import { Drawer, SqlView } from './kit/index.ts';
+import { fill, show } from './fill.ts';
 import { useTrace, type Trace } from './trace.ts';
-
-const show = (v: unknown) => (v === null ? 'null' : typeof v === 'object' ? JSON.stringify(v) : String(v));
 
 export function BehindDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const trace = useTrace();
@@ -23,8 +22,7 @@ function group(steps: SqlStep[]) {
   for (const step of steps) {
     const plumbing = PLUMBING.test(step.sql);
     const previous = out[out.length - 1];
-    const filled = step.params.reduce<string>((sql, p, i) => sql.replace(`$${i + 1}`, `'${show(p)}'`), step.sql);
-    const sql = plumbing ? `${filled};` : step.sql.trimStart();
+    const sql = plumbing ? `${fill(step.sql, step.params)};` : step.sql.trimStart();
     if (plumbing && previous?.plumbing) previous.sql += `\n${sql}`;
     else out.push({ ...step, sql, plumbing });
   }

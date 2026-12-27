@@ -27,6 +27,7 @@ describe('question box', () => {
     'reset role',
     'set role postgres',
     'set local role app_kitchen',
+    "set local app.user_id = '6'",
     'commit',
     'rollback',
     'select 1; reset role',

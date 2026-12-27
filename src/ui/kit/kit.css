@@ -80,6 +80,9 @@
 
 /* Charts */
 .spark, .chart { min-width: 0; width: 100%; }
+/* the drawing is taken out of the flow so that it can never stretch the box it is measured from */
+.chart { position: relative; min-height: 160px; }
+.chart svg { position: absolute; inset: 0; }
 .spark svg, .chart svg { display: block; overflow: visible; }
 .spark polyline, .chart polyline { fill: none; stroke: var(--rim); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .spark circle, .chart circle { fill: var(--enamel); stroke: var(--rim); stroke-width: 1.5; }
