@@ -1,0 +1,63 @@
+.shell { height: 100dvh; display: flex; flex-direction: column; }
+.shell > main { flex: 1; min-height: 0; overflow: auto; }
+/* Focus lands here after navigating, so the next Tab starts at the screen; no ring around the whole page. */
+.shell > main:focus { outline: 0; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 20; background: var(--yolk); color: var(--ink); font-weight: 800; padding: 8px 14px; border-radius: var(--r-pill); }
+.skip:focus { top: 8px; }
+
+.topbar { display: flex; align-items: center; gap: var(--s3); min-height: 54px; padding: 0 var(--s4); background: var(--enamel); border-bottom: 3px solid var(--rim); }
+.topbar .brand { display: flex; align-items: center; gap: var(--s2); font-weight: 800; font-size: var(--t-l); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.seat-switch { display: flex; align-items: center; background: var(--ground); border-radius: var(--r-pill); padding: 3px; }
+.seat-switch a { padding: 5px 13px; border-radius: var(--r-pill); font-weight: 600; color: var(--soft); text-decoration: none; white-space: nowrap; transition: background-color var(--quick); }
+.seat-switch a:hover { background: var(--tint); }
+.seat-switch a[aria-current] { background: var(--rim); color: #fff; }
+/* Database sits apart: it is not a person. */
+.seat-switch .apart { margin-left: var(--s3); position: relative; }
+.seat-switch .apart::before { content: ''; position: absolute; left: -8px; top: 6px; bottom: 6px; border-left: 1.5px solid var(--line); }
+.tabs { display: flex; align-self: stretch; gap: 2px; }
+.tabs a { display: flex; align-items: center; padding: 3px 10px 0; font-weight: 700; color: var(--soft); text-decoration: underline 3px transparent; text-underline-offset: 9px; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); text-decoration-color: var(--rim); }
+.tabs a:focus-visible { outline-offset: -4px; }
+.day-tools { margin-left: auto; display: flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.demo-day { font-weight: 700; }
+.behind-btn .short { display: none; }
+.menu { position: fixed; inset: 52px 10px auto auto; border: 0; border-radius: var(--r-m); background: var(--enamel); box-shadow: 0 0 0 2px var(--rim), var(--lift-high); padding: var(--s2); min-width: 170px; }
+.menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: var(--r-s); font-weight: 600; }
+.menu button:hover { background: var(--tint); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+.run { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s3); border-top: 2px solid var(--line); }
+.run h3 { font-size: var(--t-l); }
+.meta { font-size: var(--t-s); color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.meta code { font-family: var(--mono); color: var(--ink); background: var(--tint); border-radius: 5px; padding: 0 5px; overflow-wrap: anywhere; }
+.step { display: flex; flex-direction: column; gap: var(--s1); }
+.run .refusal { font-weight: 700; }
+.behind-none { color: var(--soft); }
+
+.page { padding: var(--s5); max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s4); }
+.plain-list li { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: baseline; padding: var(--s3) 0; border-bottom: 1.5px solid var(--line); }
+.plain-list a { font-size: var(--t-xl); font-weight: 800; }
+.plain-list span { color: var(--soft); }
+
+@media (max-width: 1240px) and (min-width: 701px) {
+  .topbar { flex-wrap: wrap; row-gap: 0; padding-top: 6px; }
+  .topbar .tabs { order: 9; width: 100%; height: 34px; }
+  .tabs a:first-child { padding-left: 0; }
+}
+@media (max-width: 860px) and (min-width: 701px) { .topbar .brand span { display: none; } }
+@media (max-width: 700px) {
+  .shell { height: auto; min-height: 100dvh; }
+  .shell > main { overflow: visible; padding-bottom: 66px; }
+  .topbar { flex-wrap: wrap; gap: var(--s2); padding: var(--s2) var(--s3); }
+  .topbar .brand span { display: none; }
+  .day-tools { margin: 0 auto 0 0; }
+  .behind-btn .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .behind-btn .short { display: inline; }
+  .seat-switch { order: 9; width: 100%; }
+  .seat-switch a { flex: 1; text-align: center; padding: 7px 4px; }
+  .seat-switch .apart { margin-left: var(--s3); }
+  .topbar .tabs { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; height: 58px; background: var(--enamel); border-top: 3px solid var(--rim); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs a { flex: 1; justify-content: center; text-align: center; }
+  .page { padding: var(--s4) var(--s3); }
+}
