@@ -88,6 +88,13 @@ describe('allowed roles', () => {
     expect(await data(db, lina, 'freeTimes', { day: '2027-03-06' })).toEqual([]);
   });
 
+  test('a made-up seat or action is refused', async () => {
+    for (const role of ['constructor', 'toString', '__proto__', 'app_kitchen; reset role'])
+      await expect(run(db, { role: role as Actor['role'], personId: 1 }, 'ask', { sql: 'select 1' }), role).rejects.toMatchObject({ code: '42501' });
+    for (const action of ['constructor', 'toString', '__proto__'])
+      await expect(run(db, lina, action as ActionName, {} as never), action).rejects.toMatchObject({ code: '42501' });
+  });
+
   test('every result says what ran and as whom', async () => {
     const result = await run(db, lina, 'week', { clientId: 5, weekStart: MONDAY });
     expect(result.ranAs).toBe('app_client');

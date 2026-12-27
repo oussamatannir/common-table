@@ -11,7 +11,7 @@ import { Welcome } from './Welcome.tsx';
 const SEAT_KEY = 'common-table.seat';
 const remembered = () => {
   const seat = localStorage.getItem(SEAT_KEY) as Seat | null;
-  return seat && seat in SEATS ? seat : null;
+  return seat && Object.hasOwn(SEATS, seat) ? seat : null;
 };
 
 export function App() {

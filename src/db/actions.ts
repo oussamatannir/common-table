@@ -291,8 +291,9 @@ async function tryBreak(db: PGlite, id: string): Promise<Result<BreakResult>> {
 }
 
 export async function runAction<A extends ActionName>(db: PGlite, actor: Actor, action: A, args: Actions[A][0]): Promise<Result<Actions[A][1]>> {
-  const handler = handlers[action] as Handler<A> | undefined;
-  const actorRole = DB_ROLE[actor?.role];
+  // own names only, so 'constructor' and friends are not taken for a seat or an action
+  const handler = (Object.hasOwn(handlers, action) ? handlers[action] : undefined) as Handler<A> | undefined;
+  const actorRole = actor && Object.hasOwn(DB_ROLE, actor.role) ? DB_ROLE[actor.role] : undefined;
   if (!handler || !actorRole) throw toDbError(new DbError({ code: '42501', message: 'Unknown action or role' }), []);
 
   if (action === 'tryBreak') {

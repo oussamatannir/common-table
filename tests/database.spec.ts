@@ -27,8 +27,19 @@ test('the question box refuses a write', async () => {
     await expect(page.getByRole('alert')).toBeVisible();
     await box.fill('select count(*) as meals from meal');
     await run.click();
-    await expect(page.getByRole('region', { name: 'Answer' })).toContainText('20');
+    await expect(page.getByRole('region', { name: 'Answer', exact: true })).toContainText('20');
   }
+});
+
+test('markup in an answer is shown as text, never run', async () => {
+  const { page } = t;
+  const markup = '<img src=x onerror="document.title=1"><script>document.title=1</script>';
+  await page.getByRole('textbox', { name: /^SQL/ }).fill(`select '${markup}' as "<b>name</b>"`);
+  await page.getByRole('button', { name: 'Run query' }).click();
+  const answer = page.getByRole('region', { name: 'Answer', exact: true });
+  await expect(answer).toContainText(markup);
+  await expect(answer).toContainText('<b>name</b>', { ignoreCase: true });
+  await expect(answer.locator('img, script, b')).toHaveCount(0);
 });
 
 test('the busiest meals of the week are drawn as bars', async () => {
