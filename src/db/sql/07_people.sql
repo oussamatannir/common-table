@@ -54,7 +54,7 @@ from (values
 
 insert into client_allergy (client_id, allergen_id)
 select v.id, a.allergen_id
-from (values (5, 'tree nut'), (6, 'dairy'), (7, 'shellfish'), (8, 'egg'), (9, 'peanut'),
+from (values (5, 'tree nuts'), (6, 'dairy'), (7, 'shellfish'), (8, 'eggs'), (9, 'peanuts'),
              (10, 'fish'), (11, 'sesame'), (14, 'dairy'), (15, 'soy')) as v (id, allergen)
 join allergen a on a.name = v.allergen;
 

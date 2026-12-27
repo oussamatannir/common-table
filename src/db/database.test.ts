@@ -13,7 +13,7 @@ const snapshot = () => rows(db, `select (select count(*) from plan_entry) a, (se
 describe('question box', () => {
   test('every prepared question runs and finds something', async () => {
     const questions = await data(db, lina, 'questions', {});
-    expect(questions).toHaveLength(13);
+    expect(questions).toHaveLength(14);
     for (const q of questions) expect((await data(db, lina, 'ask', { sql: q.sql })).rows.length, q.id).toBeGreaterThan(0);
   });
 

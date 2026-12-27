@@ -1,0 +1,40 @@
+.clients-screen { height: 100%; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3) var(--s4) var(--s4); max-width: 1240px; margin: 0 auto; }
+.clients-screen header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.clients-screen h1 { margin-right: auto; }
+.clients-screen input[type='search'] { width: 250px; min-height: 38px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: var(--r-pill); background: var(--enamel); font-size: 1rem; }
+.clients-screen input[type='search']:hover { border-color: var(--rim); }
+.clients-screen input::placeholder { color: var(--soft); }
+.roster { flex: 1; min-height: 0; overflow: auto; background: var(--enamel); border: 3px solid var(--rim); border-radius: var(--r-l); box-shadow: var(--lift); padding: 0 var(--s3) var(--s2); }
+.roster-head, .roster a { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(110px, 1fr) minmax(150px, 1.2fr) minmax(150px, 1.1fr) minmax(130px, 1fr); gap: var(--s4); align-items: center; }
+.roster-head { position: sticky; top: 0; z-index: 1; background: var(--enamel); padding: var(--s3) var(--s2) var(--s2); border-bottom: 2px solid var(--line); font-size: var(--t-xs); color: var(--soft); font-weight: 700; }
+.roster li + li { border-top: 1.5px solid var(--line); }
+.roster a { min-height: 50px; padding: var(--s2); color: var(--ink); text-decoration: none; border-radius: var(--r-s); transition: background-color var(--quick); }
+.roster a:hover { background: var(--tint); }
+.roster a:focus-visible { outline-offset: -3px; }
+.roster .person { min-width: 0; overflow-wrap: anywhere; }
+.roster .person b { font-size: var(--t-l); font-weight: 800; }
+.roster small, .roster .quiet { color: var(--soft); font-size: var(--t-s); }
+.allergies { display: flex; align-items: center; gap: var(--s2); font-weight: 700; }
+.allergies i { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--ink); background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 4px); }
+.allergies::first-letter { text-transform: capitalize; }
+.fill, .change { display: flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.track { width: 86px; height: 8px; flex: none; border-radius: 9px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--rim); }
+.diverge { position: relative; width: 70px; height: 14px; flex: none; }
+.diverge::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--line); }
+.diverge::after { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--soft); }
+.diverge i { position: absolute; top: 3px; height: 8px; background: var(--rim); }
+.visit-at .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 860px) {
+  .clients-screen { height: auto; padding: var(--s3); }
+  .clients-screen header > input { order: 3; width: 100%; }
+  .roster { overflow: visible; border-radius: 20px; padding: 0 var(--s2); }
+  .roster-head { display: none; }
+  .roster a { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); padding: var(--s3) var(--s2); }
+  .roster .visit-at { grid-column: 1 / -1; font-size: var(--t-s); color: var(--soft); }
+  .roster .visit-at .label { position: static; clip-path: none; }
+  .roster .allergies, .roster .change { justify-self: end; }
+  .track { width: 60px; }
+  .diverge { width: 48px; }
+}

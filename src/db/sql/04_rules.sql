@@ -34,8 +34,8 @@ begin
   limit 1;
 
   if found then
-    raise exception '% contains % (% allergy), so it cannot go on the plan of %',
-      clash.meal, lower(clash.ingredient), clash.allergen, clash.client
+    raise exception '% contains %. % is allergic to %.',
+      clash.meal, lower(clash.ingredient), clash.client, clash.allergen
       using errcode = 'CT001', hint = 'Pick a meal without that allergen.';
   end if;
   return new;
@@ -68,7 +68,7 @@ begin
   limit 1;
 
   if found then
-    raise exception 'This would make a planned meal unsafe: % has % on % and is allergic to %',
+    raise exception 'This would make a planned meal unsafe. % has % on % and is allergic to %.',
       clash.client, clash.meal, to_char(clash.day, 'FMDay DD Mon'), clash.allergen
       using errcode = 'CT001', hint = 'Replace that meal on the plan first, then try again.';
   end if;
@@ -129,7 +129,7 @@ $$
 declare
   missing text;
 begin
-  select string_agg(format('%s (needs %s g, has %s g)', i.name, mi.quantity::float8, i.stock::float8), ', ' order by i.name)
+  select string_agg(format('%s (needs %s %s, has %s %s)', i.name, mi.quantity::float8, i.unit, i.stock::float8, i.unit), ', ' order by i.name)
     into missing
   from meal_ingredient mi
   join ingredient i using (ingredient_id)
@@ -214,9 +214,18 @@ begin
                       where e.client_id = who and e.day = d::date and e.slot = s)
     order by 1, 2
   loop
-    with today_so_far as (
+    -- calories straight from the recipes: meal_facts also works out stock, which is not needed here
+    with energy as (
+      select m.meal_id, m.slug, m.active,
+             coalesce(round(sum(mi.quantity * i.kcal_per_100 / 100)), 0)::integer as kcal
+      from meal m
+      left join meal_ingredient mi using (meal_id)
+      left join ingredient i using (ingredient_id)
+      group by m.meal_id
+    ),
+    today_so_far as (
       select coalesce(sum(f.kcal), 0) as kcal, 3 - count(*) as open_slots
-      from plan_entry e join meal_facts f using (meal_id)
+      from plan_entry e join energy f using (meal_id)
       where e.client_id = who and e.day = gap.day and e.status <> 'skipped'
     ),
     share as (
@@ -226,11 +235,13 @@ begin
       where c.person_id = who
     )
     select f.meal_id into chosen
-    from meal_facts f, share
+    from energy f, share
     where f.active
-      and gap.slot::text = any (f.slots)
-      and not exists (select 1 from client_allergy ca join allergen a using (allergen_id)
-                      where ca.client_id = who and a.name = any (f.allergens))
+      and exists (select 1 from meal_slot s where s.meal_id = f.meal_id and s.slot = gap.slot)
+      and not exists (select 1 from client_allergy ca
+                      join ingredient_allergen ia using (allergen_id)
+                      join meal_ingredient mi using (ingredient_id)
+                      where ca.client_id = who and mi.meal_id = f.meal_id)
       and not exists (select 1 from plan_entry e
                       where e.client_id = who and e.meal_id = f.meal_id
                         and e.day between gap.day - 2 and gap.day + 2)

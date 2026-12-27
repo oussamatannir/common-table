@@ -4,7 +4,7 @@
 -- Prices are invented demo prices in dollars per 100 g. Stock is set in 09_week.sql.
 
 insert into allergen (name) values
-  ('dairy'), ('egg'), ('fish'), ('gluten'), ('peanut'), ('sesame'), ('shellfish'), ('soy'), ('tree nut');
+  ('dairy'), ('eggs'), ('fish'), ('gluten'), ('peanuts'), ('sesame'), ('shellfish'), ('soy'), ('tree nuts');
 
 insert into ingredient (name, kcal_per_100, protein_per_100, carbs_per_100, fat_per_100, price_per_100, reorder_at, fdc_id, source) values
   ('Greek yogurt', 73, 9.95, 3.94, 1.92, 0.65, 800, 170903, 'USDA SR Legacy: Yogurt, Greek, plain, lowfat'),
@@ -66,6 +66,9 @@ insert into ingredient (name, kcal_per_100, protein_per_100, carbs_per_100, fat_
   ('Basil', 23, 3.15, 2.65, 0.64, 1.60, 100, 172232, 'USDA SR Legacy: Basil, fresh'),
   ('Dill', 43, 3.46, 7.02, 1.12, 1.40, 60, 172233, 'USDA SR Legacy: Dill weed, fresh');
 
+-- Liquids are poured, so they are counted in ml. The demo treats 1 ml as 1 g.
+update ingredient set unit = 'ml' where name in ('Milk', 'Coconut milk', 'Olive oil', 'Lemon juice', 'Soy sauce');
+
 insert into ingredient_allergen (ingredient_id, allergen_id)
 select i.ingredient_id, a.allergen_id
 from (values
@@ -74,7 +77,7 @@ from (values
   ('Halloumi', 'dairy'),
   ('Feta', 'dairy'),
   ('Parmesan', 'dairy'),
-  ('Egg', 'egg'),
+  ('Egg', 'eggs'),
   ('Salmon fillet', 'fish'),
   ('Tuna in water', 'fish'),
   ('Shrimp, cooked', 'shellfish'),
@@ -86,8 +89,8 @@ from (values
   ('Tahini', 'sesame'),
   ('Soy sauce', 'gluten'),
   ('Soy sauce', 'soy'),
-  ('Almonds', 'tree nut'),
-  ('Walnuts', 'tree nut')
+  ('Almonds', 'tree nuts'),
+  ('Walnuts', 'tree nuts')
 ) as v (ingredient, allergen)
 join ingredient i on i.name = v.ingredient
 join allergen a on a.name = v.allergen;

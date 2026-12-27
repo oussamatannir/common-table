@@ -1,0 +1,26 @@
+.maya-screen { height: 100%; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s4); padding: var(--s3) var(--s4) var(--s4); max-width: 1180px; margin: 0 auto; }
+.maya-visits { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--s4); padding: 2px 6px 2px 2px; }
+.maya-visits > * { flex: none; }
+.maya-visits header p, .maya-screen .quiet { color: var(--soft); }
+.maya-screen h2 { font-size: var(--t-l); margin-bottom: var(--s2); }
+.visits li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2); padding: 7px 2px; border-bottom: 1.5px solid var(--line); }
+.visit-state { font-size: var(--t-s); font-weight: 700; padding: 1px 10px; border-radius: var(--r-pill); }
+.visit-state.requested { box-shadow: inset 0 0 0 1.5px var(--rim); color: var(--rim); background: var(--enamel); }
+.visit-state.accepted { background: var(--rim); color: #fff; }
+.visit-state.declined { border: 3px solid transparent; background: linear-gradient(var(--enamel), var(--enamel)) padding-box, var(--hatch) border-box; }
+.book { display: flex; flex-direction: column; gap: var(--s3); }
+.book h2 { margin-bottom: 0; }
+.day-chips, .times-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1); }
+.times-grid { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+.day-chips button, .times-grid button { min-height: 36px; border-radius: var(--r-pill); background: var(--enamel); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 700; font-size: var(--t-s); }
+.day-chips button:hover, .times-grid button:hover { box-shadow: inset 0 0 0 1.5px var(--rim); }
+.day-chips button[aria-pressed='true'], .times-grid button[aria-pressed='true'] { background: var(--rim); box-shadow: none; color: #fff; }
+.maya-thread { display: flex; flex-direction: column; min-height: 0; background: var(--enamel); border: 3px solid var(--rim); border-radius: var(--r-l); box-shadow: var(--lift); padding: var(--s3) var(--s4) var(--s4); }
+@media (max-width: 760px) {
+  .maya-screen { height: auto; display: flex; flex-direction: column; padding: var(--s3); }
+  .maya-visits { overflow: visible; padding: 0; }
+  .maya-thread { padding: var(--s3); border-radius: 20px; }
+  .maya-thread .thread-log { flex: none; max-height: 360px; }
+}
+.maya-screen .ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.maya-screen .ask .notice { flex: 1 1 240px; }

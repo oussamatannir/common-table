@@ -1,0 +1,49 @@
+.map-screen { height: 100%; min-height: 450px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 440px); gap: var(--s3); padding: var(--s2) var(--s3) var(--s3); }
+.map-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.map-side > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); }
+.map-side h1 { font-size: var(--t-xl); }
+.map-side header p { color: var(--soft); }
+.canvas { flex: 1; min-height: 360px; position: relative; overflow: hidden; }
+.canvas svg { position: absolute; inset: 0; }
+.canvas path { fill: none; stroke: #8fa0c8; stroke-width: 1.5; transition: stroke var(--move), stroke-width var(--move); }
+.canvas path.on { stroke: var(--rim); stroke-width: 3.5; }
+.area { position: absolute; border-radius: var(--r-l); background: var(--tint); }
+.area span { position: absolute; right: 12px; bottom: 6px; font-weight: 800; font-size: var(--t-s); color: var(--soft); }
+.node { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px; min-height: 46px; background: var(--enamel); border: 2px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--lift); transition: border-color var(--quick), background-color var(--quick), translate var(--quick) var(--ease); }
+.node b { font-size: var(--t-s); font-weight: 800; font-stretch: 85%; white-space: nowrap; line-height: 1.15; }
+.node span { font-size: var(--t-xs); color: var(--soft); line-height: 1.15; }
+.canvas .node { position: absolute; translate: -50% -50%; }
+.node:hover { border-color: var(--rim); }
+.canvas .node:hover { translate: -50% calc(-50% - 2px); }
+.node.near { border-color: var(--rim); }
+.node[aria-pressed='true'] { background: var(--rim); border-color: var(--rim); color: #fff; }
+.node[aria-pressed='true'] span { color: #dce4ff; }
+
+.table-detail { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); background: var(--enamel); border: 3px solid var(--rim); border-radius: var(--r-l); box-shadow: var(--lift); padding: var(--s3) var(--s4); }
+.table-detail h2 { overflow-wrap: anywhere; }
+.table-detail h2 small { font-size: var(--t-s); font-weight: 600; letter-spacing: 0; color: var(--soft); margin-left: var(--s2); }
+.comment { font-size: var(--t-s); color: var(--soft); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); font-size: var(--t-s); }
+.chips span { font-weight: 700; margin-right: var(--s1); }
+.chips button { border: 1.5px solid var(--line); border-radius: var(--r-pill); padding: 1px 9px; font-weight: 600; color: var(--rim); min-height: 26px; }
+.chips button:hover { background: var(--tint); border-color: var(--rim); }
+.table-detail .segmented { flex: none; }
+.tab-body { flex: 1; min-height: 120px; align-self: stretch; overflow: auto; }
+.columns li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s2); padding: 5px 0; border-bottom: 1px solid var(--line); }
+.columns span { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--soft); }
+.columns em, .rules em { font-style: normal; font-size: var(--t-xs); font-weight: 700; color: var(--rim); background: var(--tint); border-radius: var(--r-pill); padding: 0 8px; align-self: center; }
+.rules li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.rules p { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: baseline; overflow-wrap: anywhere; }
+.rules code { display: block; font: 12px/1.5 var(--mono); color: var(--soft); margin-top: 3px; overflow-wrap: anywhere; }
+.tab-body .none { color: var(--soft); font-size: var(--t-s); padding: var(--s1) 0 var(--s2); }
+.tab-body .results td { white-space: nowrap; }
+
+.table-list { display: flex; flex-direction: column; gap: var(--s3); }
+.table-list h2 { font-size: var(--t-l); margin-bottom: var(--s2); }
+.table-list ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
+.table-list .node { width: 100%; }
+
+@media (max-width: 1099px) {
+  .map-screen { height: auto; grid-template-columns: minmax(0, 1fr); }
+  .tab-body { flex: none; max-height: 420px; }
+}

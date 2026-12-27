@@ -122,11 +122,11 @@ with need as (
   where e.status = 'planned' and e.day between app.today() and app.today() + 6
   group by mi.ingredient_id
 )
-select i.name, i.stock as in_stock_g, n.grams as needed_g, n.grams - i.stock as short_g, n.tickets
+select i.name, i.unit, i.stock as in_stock, n.grams as needed, n.grams - i.stock as short_by, n.tickets
 from need n
 join ingredient i using (ingredient_id)
 where n.grams > i.stock
-order by short_g desc;
+order by short_by desc;
 
 -- id: favourite-meals
 -- question: What is the most planned meal at each time of day?
@@ -173,3 +173,11 @@ join person d on d.person_id = c.dietitian_id
 left join message m on c.person_id in (m.sender_id, m.recipient_id)
 group by p.full_name, d.full_name
 order by messages desc, client;
+
+-- id: allergies
+-- question: Which allergies does the kitchen have to watch for most?
+select a.name as allergen, count(*) as clients
+from client_allergy ca
+join allergen a using (allergen_id)
+group by a.name
+order by clients desc, allergen;

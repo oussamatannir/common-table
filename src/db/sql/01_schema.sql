@@ -86,7 +86,7 @@ create table ingredient (
   fdc_id          integer,
   source          text    not null
 );
-comment on table ingredient is 'Nutrition per 100 g from USDA FoodData Central (fdc_id), or marked approximate. Prices are invented demo prices.';
+comment on table ingredient is 'Nutrition per 100 g (per 100 ml for liquids) from USDA FoodData Central (fdc_id), or marked approximate. Prices are invented demo prices.';
 
 create table ingredient_allergen (
   ingredient_id integer not null references ingredient on delete cascade,
@@ -118,7 +118,7 @@ create table meal_ingredient (
   quantity      numeric(7,1) not null constraint meal_ingredient_quantity_positive check (quantity > 0),
   primary key (meal_id, ingredient_id)
 );
-comment on table meal_ingredient is 'The recipe: grams of each ingredient in one portion.';
+comment on table meal_ingredient is 'The recipe: how much of each ingredient (g or ml) goes into one portion.';
 create index meal_ingredient_ingredient_idx on meal_ingredient (ingredient_id);
 
 -- One row is both a line in the client's plan and a ticket in the kitchen.

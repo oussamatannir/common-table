@@ -54,7 +54,7 @@ const source = (fn: string) => (ctx: Ctx) => value(ctx, `select pg_get_functiond
 const policies = (table: string, role: DbRole) => (ctx: Ctx) =>
   value(ctx, `select string_agg(format(E'policy %s on %s, for %s to %s\n  using %s', policyname, tablename, lower(cmd), $2::text,
                      qual), E'\n\n' order by policyname) as v
-              from pg_policies where tablename = $1 and $2::text = any (roles::text[])`, [table, role]);
+              from pg_policies where tablename = $1 and cmd = 'SELECT' and $2::text = any (roles::text[])`, [table, role]);
 
 const ATTEMPTS: Attempt[] = [
   {

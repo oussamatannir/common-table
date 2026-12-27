@@ -1,0 +1,12 @@
+.thread { display: flex; flex-direction: column; gap: var(--s3); min-height: 0; flex: 1; }
+.thread-log { display: flex; flex-direction: column; gap: var(--s3); overflow: auto; min-height: 120px; flex: 1 1 0; padding: 2px; }
+.thread-log li { max-width: 85%; align-self: flex-start; }
+.thread-log li p { background: var(--ground); border-radius: 16px 16px 16px 4px; padding: 8px 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.thread-log li.mine { align-self: flex-end; text-align: right; }
+.thread-log li.mine p { background: var(--rim); color: #fff; border-radius: 16px 16px 4px 16px; text-align: left; }
+.thread-log small { font-size: var(--t-xs); color: var(--soft); }
+.thread-log li.thread-empty { color: var(--soft); align-self: center; margin: auto; }
+.thread form { display: flex; align-items: flex-end; gap: var(--s2); }
+.thread form .field { flex: 1; }
+.thread textarea { resize: none; }
+.drawer .thread { height: calc(100dvh - 110px); flex: none; }

@@ -25,7 +25,7 @@ describe('CT001 allergens', () => {
     const pesto = await mealId('walnut-pesto-pasta');
     const sunday = { clientId: 5, day: '2027-03-07', slot: 'dinner' as const };
     await expect(run(db, maya, 'placeMeal', { ...sunday, mealId: pesto })).rejects.toMatchObject({
-      code: 'CT001', message: expect.stringContaining('Lina Farah'), hint: expect.any(String),
+      code: 'CT001', message: 'Walnut pesto pasta contains walnuts. Lina Farah is allergic to tree nuts.', hint: expect.any(String),
     });
     await expect(run(db, lina, 'placeMeal', { clientId: 5, day: '2027-03-05', slot: 'dinner', mealId: pesto })).rejects.toMatchObject({ code: 'CT001' });
     const entry = await data(db, maya, 'placeMeal', { ...sunday, mealId: await mealId('lentil-soup') });
@@ -38,7 +38,7 @@ describe('CT001 allergens', () => {
     await expect(db.query(`insert into meal_ingredient select m.meal_id, i.ingredient_id, 10 from meal m, ingredient i
       where m.slug = 'apple-porridge' and i.name = 'Walnuts'`)).rejects.toMatchObject({ code: 'CT001' });
     await expect(db.query(`insert into ingredient_allergen select i.ingredient_id, a.allergen_id from ingredient i, allergen a
-      where i.name = 'Apple' and a.name = 'tree nut'`)).rejects.toMatchObject({ code: 'CT001' });
+      where i.name = 'Apple' and a.name = 'tree nuts'`)).rejects.toMatchObject({ code: 'CT001' });
   });
 
   test('another dietitian learns nothing about the allergy', async () => {
@@ -54,7 +54,7 @@ describe('CT002 stock', () => {
     const salmon = tickets.find((t) => t.short.includes('Salmon fillet'))!;
     const before = await rows(db, 'select ingredient_id, stock from ingredient order by 1');
     await expect(run(db, rami, 'advanceTicket', { entryId: salmon.entryId, to: 'cooking' })).rejects.toMatchObject({
-      code: 'CT002', message: expect.stringContaining('Salmon fillet'),
+      code: 'CT002', message: expect.stringMatching(/Salmon fillet \(needs \d+(\.\d+)? g, has 90 g\)/),
     });
     expect(await rows(db, 'select ingredient_id, stock from ingredient order by 1')).toEqual(before);
 

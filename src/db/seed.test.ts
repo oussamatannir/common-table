@@ -32,7 +32,7 @@ describe('seed', () => {
     expect(session.people.slice(0, 3).map((p) => p.name)).toEqual(['Maya Haddad', 'Karim Daher', 'Rami Saliba']);
     expect(session.weekStart).toBe(MONDAY);
     const week = await data(db, lina, 'week', { clientId: 5, weekStart: MONDAY });
-    expect(week.client).toMatchObject({ name: 'Lina Farah', age: 31, heightCm: 166, targetKcal: 1700, allergies: ['tree nut'] });
+    expect(week.client).toMatchObject({ name: 'Lina Farah', age: 31, heightCm: 166, targetKcal: 1700, allergies: ['tree nuts'] });
     expect(week.weights.map((w) => w.kg)).toEqual([74, 73.6, 73.1, 73.2, 72.5, 72, 71.4]);
   });
 

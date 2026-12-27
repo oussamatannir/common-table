@@ -71,7 +71,7 @@ describe('allowed roles', () => {
   test('reads', async () => {
     const week = await data(db, maya, 'week', { clientId: 5, weekStart: MONDAY });
     expect(week.meals).toHaveLength(20);
-    expect(week.meals.find((m) => m.slug === 'almond-granola')!.blockedBy).toEqual(['tree nut']);
+    expect(week.meals.find((m) => m.slug === 'almond-granola')!.blockedBy).toEqual(['tree nuts']);
     expect(week.nextVisit).toMatchObject({ startsAt: '2027-03-05T10:00' });
     expect(week.meals.find((m) => m.slug === 'herb-salmon')!.portionsLeft).toBe(0);
     expect((await data(db, maya, 'clients', {})).find((c) => c.clientId === 5)).toMatchObject({ filled: 20, slots: 21, latestKg: 71.4, changeKg: -2.6 });
@@ -119,7 +119,7 @@ describe('allowed roles', () => {
     const ids = Object.fromEntries((await data(db, maya, 'ingredients', {})).map((i) => [i.name, i.ingredientId]));
     const meal = await data(db, maya, 'saveMeal', { mealId: null, name: 'Egg and potato bowl', description: 'Simple.', slots: ['lunch'],
       recipe: [{ ingredientId: ids['Egg']!, quantity: 100 }, { ingredientId: ids['Potato']!, quantity: 200 }] });
-    expect(meal).toMatchObject({ slug: 'egg-and-potato-bowl', kcal: 297, allergens: ['egg'], mine: true });
+    expect(meal).toMatchObject({ slug: 'egg-and-potato-bowl', kcal: 297, allergens: ['eggs'], mine: true });
     const changed = await data(db, maya, 'saveMeal', { mealId: meal.mealId, name: 'Potato bowl', description: '', slots: ['dinner'],
       recipe: [{ ingredientId: ids['Potato']!, quantity: 300 }] });
     expect(changed).toMatchObject({ kcal: 231, allergens: [], slots: ['dinner'] });

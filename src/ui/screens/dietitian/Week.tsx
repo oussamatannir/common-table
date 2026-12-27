@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import type { Day, PlanEntry, Slot, WeekView } from '../../../contract.ts';
 import { isDbError, useAction, useSession, useWrite } from '../../data.ts';
-import { addDays, dayMonth, dayTime, kg, list, num, shortDay, SLOT_NAME, SLOTS, weekday } from '../../format.ts';
+import { addDays, dayMonth, dayTime, kg, list, num, sentence, shortDay, SLOT_NAME, SLOTS, weekday } from '../../format.ts';
 import { Button, Empty, Left, Notice, Plate, plateScale, Right, Skeleton, Sparkline } from '../../kit/index.ts';
 import { go, href, useRoute } from '../../router.ts';
 import { useCountUp } from '../../useCountUp.ts';
+import { ThreadDrawer } from '../client/Thread.tsx';
 import './week.css';
 
 interface Spot { day: Day; slot: Slot }
@@ -49,6 +50,7 @@ function Board({ view, refreshing }: { view: WeekView; refreshing: boolean }) {
   const [said, setSaid] = useState<Said | null>(null);
   const [refused, setRefused] = useState<{ spot: string; meal: Meal } | null>(null);
   const [arrived, setArrived] = useState<string[]>([]);
+  const [writing, setWriting] = useState(false);
   const flight = useRef<{ spot: string; mealId: number; from: DOMRect } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const tray = useRef<HTMLDivElement>(null);
@@ -104,7 +106,7 @@ function Board({ view, refreshing }: { view: WeekView; refreshing: boolean }) {
 
   function failed(e: unknown, spot: Spot, meal?: Meal) {
     flight.current = null;
-    const message = isDbError(e) ? e.message : String(e);
+    const message = sentence(isDbError(e) ? e.message : String(e));
     const staying = entries.get(key(spot));
     setSaid({ tone: 'refused', title: message, body: staying ? `Not placed. ${staying.mealName} stays.` : 'Not placed. The plate is still empty.' });
     if (meal) {
@@ -176,7 +178,7 @@ function Board({ view, refreshing }: { view: WeekView; refreshing: boolean }) {
       // The button is now disabled, so keep focus on the table.
       if (selected) seatButton(key(selected))?.focus();
     } catch (e) {
-      setSaid({ tone: 'refused', title: isDbError(e) ? e.message : String(e), body: 'Nothing was added.' });
+      setSaid({ tone: 'refused', title: sentence(isDbError(e) ? e.message : String(e)), body: 'Nothing was added.' });
     }
   }
 
@@ -187,7 +189,7 @@ function Board({ view, refreshing }: { view: WeekView; refreshing: boolean }) {
       setSaid({ tone: 'info', title: 'Undone', body: 'The week is as it was.' });
       if (selected) seatButton(key(selected))?.focus();
     } catch (e) {
-      setSaid({ tone: 'refused', title: isDbError(e) ? e.message : String(e), body: 'Not undone.' });
+      setSaid({ tone: 'refused', title: sentence(isDbError(e) ? e.message : String(e)), body: 'Not undone.' });
     }
   }
 
@@ -222,7 +224,9 @@ function Board({ view, refreshing }: { view: WeekView; refreshing: boolean }) {
           <Sparkline points={view.weights} height={36} />
         </div>
         <dl className="fact visit"><dt>Next visit</dt><dd>{view.nextVisit ? dayTime(view.nextVisit.startsAt) : 'None booked'}</dd></dl>
+        <Button small onClick={() => setWriting(true)}>Messages</Button>
       </section>
+      <ThreadDrawer person={writing ? { id: client.clientId, name: client.name } : null} onClose={() => setWriting(false)} />
 
       <div className="week-body">
         <section className="board" aria-label={`Week of ${dayMonth(weekStart)}`} style={{ gridTemplateRows: `24px ${rowMax.map((m) => `minmax(0, ${0.5 + m / 2}fr)`).join(' ')} auto` }}>
@@ -286,10 +290,13 @@ function Board({ view, refreshing }: { view: WeekView; refreshing: boolean }) {
                         ) : (
                           <span className="vacant past" />
                         )}
+                        {!no && entry && entry.status !== 'planned' && (
+                          <em className={`stage ${entry.status}`} aria-hidden="true">{entry.status}</em>
+                        )}
                       </div>
                       <p title={entry?.mealName}>
-                        {entry && entry.status !== 'planned' && <em>{entry.status} </em>}
                         {entry ? entry.mealName : <span className="none">{open ? `No ${slot}` : 'No meal'}</span>}
+                        {entry && entry.status !== 'planned' && <span className="sr">, {entry.status}</span>}
                       </p>
                     </div>
                   );

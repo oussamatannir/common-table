@@ -1,0 +1,51 @@
+.stock-screen { height: 100%; min-height: 440px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 390px); gap: var(--s3); padding: var(--s3); }
+.levels, .shopping { min-height: 0; display: flex; flex-direction: column; background: var(--enamel); border-radius: var(--r-l); box-shadow: var(--lift); }
+.levels { padding: var(--s3) var(--s4) 0; }
+.levels > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding-bottom: var(--s2); border-bottom: 3px solid var(--rim); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s3); font-size: var(--t-xs); color: var(--soft); width: 100%; }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.legend i { width: 18px; height: 10px; border-radius: 3px; }
+.k-stock { background: var(--rim); }
+.k-gap { background: var(--hatch); }
+.legend .k-need { width: 4px; height: 14px; background: var(--ink); }
+.level-list { flex: 1; min-height: 0; overflow: auto; padding-bottom: var(--s3); }
+.level { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 2.2fr) 128px; grid-template-areas: 'name bar state' 'name figures state'; column-gap: var(--s4); align-items: center; padding: 9px var(--s1); border-bottom: 1px solid var(--line); }
+.level strong { grid-area: name; font-size: var(--t-l); font-weight: 700; }
+.bar { grid-area: bar; position: relative; height: 16px; background: var(--ground); border-radius: 4px; }
+.bar i { position: absolute; top: 0; bottom: 0; left: 0; }
+.bar .have { background: var(--rim); border-radius: 4px 0 0 4px; transition: width var(--set) var(--ease); }
+.bar .gap { background: var(--hatch); border: 1.5px solid var(--ink); border-radius: 0 4px 4px 0; }
+.bar .need { width: 4px; margin-left: -2px; top: -4px; bottom: -4px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 1.5px var(--enamel); }
+.figures { grid-area: figures; font-size: var(--t-xs); color: var(--soft); padding-top: 3px; }
+.figures b { color: var(--ink); }
+.level .state { grid-area: state; justify-self: end; text-align: right; font-size: var(--t-s); color: var(--soft); }
+.level.is-short .state { color: var(--ink); font-weight: 800; border: 4px solid transparent; border-radius: var(--r-s); padding: 2px 8px; background: linear-gradient(var(--enamel), var(--enamel)) padding-box, var(--hatch) border-box; }
+.level.fresh { animation: fresh 2.4s var(--ease); }
+@keyframes fresh { from { background: var(--tint); } 60% { background: var(--tint); } }
+
+.shopping { padding: var(--s3) 0 0; border: 3px solid var(--rim); overflow: auto; }
+.shopping > h2, .shopping > .how, .shopping > .nothing { padding: 0 var(--s4); }
+.shopping > .notice { margin: var(--s2) var(--s3) 0; flex: none; }
+.how { font-size: var(--t-s); color: var(--soft); margin: var(--s1) 0 var(--s2); }
+.shopping > .nothing { padding-block: var(--s3); font-size: var(--t-l); }
+.shopping form { flex: 1; display: flex; flex-direction: column; }
+.shopping form ul { padding: 0 var(--s4); }
+.shopping li { display: grid; grid-template-columns: minmax(0, 1fr) 84px 20px 58px; align-items: center; gap: var(--s2); padding: 5px 0; border-top: 1px solid var(--line); }
+.shopping li label { font-weight: 700; }
+.shopping input { width: 100%; min-height: 34px; text-align: right; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: var(--r-s); background: var(--enamel); font-weight: 700; }
+.shopping input:hover { border-color: var(--rim); }
+.shopping li span { color: var(--soft); }
+.shopping li em { font-style: normal; text-align: right; color: var(--soft); font-size: var(--t-s); }
+.shopping footer { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s4) var(--s4); background: var(--enamel); border-top: 2px solid var(--rim); }
+.shopping footer span { display: block; font-size: var(--t-xs); color: var(--soft); }
+.shopping footer b { font-size: var(--t-xl); font-weight: 800; }
+
+@media (max-width: 900px) {
+  .stock-screen { height: auto; grid-template-columns: minmax(0, 1fr); }
+  .level-list { overflow: visible; }
+  .shopping { overflow: visible; }
+  .shopping footer { position: static; }
+}
+@media (max-width: 560px) {
+  .level { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name state' 'bar bar' 'figures figures'; row-gap: 4px; }
+}

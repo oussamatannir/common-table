@@ -21,7 +21,7 @@ export interface Ctx {
 function tidy(sql: string): string {
   const lines = sql.replace(/^\s*\n|\s+$/g, '').split('\n');
   const indent = Math.min(...lines.slice(1).filter((l) => l.trim()).map((l) => l.length - l.trimStart().length));
-  return lines.map((l, i) => (i && Number.isFinite(indent) ? l.slice(indent) : l)).join('\n');
+  return lines.map((l, i) => (!i ? l.trimStart() : Number.isFinite(indent) ? l.slice(indent) : l)).join('\n');
 }
 
 function context(tx: Transaction, steps: SqlStep[]): Ctx {
