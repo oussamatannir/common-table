@@ -1,4 +1,4 @@
-/** The agreement between the interface and the database worker. Changing it needs the lead's OK. */
+/** The agreement between the interface and the database worker. */
 export type Role = 'dietitian' | 'kitchen' | 'client';
 export type Slot = 'breakfast' | 'lunch' | 'dinner';
 export type TicketStatus = 'planned' | 'cooking' | 'ready' | 'served' | 'skipped';

@@ -1,67 +1,66 @@
 # Common Table
 
-**One table, three seats, one database.** A diet center where a dietitian, a kitchen and a client work from the same PostgreSQL database, running in your browser tab. The database itself refuses unsafe meals, counts stock and decides who may see what.
+A diet center app where a dietitian, a kitchen and a client share one PostgreSQL database that runs inside your browser tab and refuses unsafe meals by itself.
 
-![A dietitian planning one client's week, with a plate for each planned meal](docs/week.jpg)
+**Try it: https://common-table-eight.vercel.app/** No account needed. Press **Sit as Maya** to start.
 
-**[Open Common Table](https://common-table-eight.vercel.app)**
+![Maya gives Lina a pasta with walnuts and the database refuses it, a lentil soup is accepted, then the kitchen starts cooking and the ingredients leave the stock](docs/images/play.gif)
 
-There is no server and no account. You pick a seat and use the app. A change made in one seat shows up in the other two.
+**First visit?** Read the [guide](docs/GUIDE.md). **Want to run it?** See [quick start](#quick-start) or the [how-to recipes](docs/HOW-TO.md). **Curious about the code?** See the [architecture](docs/ARCHITECTURE.md).
 
-| Welcome | Try to break it |
-|---|---|
-| ![Welcome screen with three places set at one table: Maya, Rami and Lina](docs/welcome.jpg) | ![A forbidden statement and the database's refusal, shown with the rule that stopped it](docs/break.jpg) |
+You pick one of three seats, and a change made in one shows up in the other two. The rules live in the database, so they hold no matter which screen sends the request.
 
-| Kitchen service | Database map |
-|---|---|
-| ![Kitchen tickets for the day, with client notes and allergies](docs/service.jpg) | ![Map of the database tables and the links between them](docs/map.jpg) |
+## Features
 
-<p><img src="docs/phone.jpg" width="240" alt="Common Table on a phone screen"></p>
+- **A planner that cannot serve an allergen.** Maya plans each client's week. The database refuses a meal with something the client is allergic to and names the ingredient.
+- **Fill the gaps.** One button puts a safe meal in every empty place, close to the daily calorie target.
+- **A kitchen that counts.** Rami moves tickets from cooking to served. Starting a meal takes the whole recipe out of stock, or nothing at all.
+- **A week the client can change.** Lina swaps a meal for a safe one, skips it, leaves a note, logs her weight, books a visit and writes to Maya.
+- **Try to break it.** Eight forbidden actions to run, each with PostgreSQL's real answer and the rule that stopped it.
+- **Ask the database.** Fourteen questions in plain English with their SQL, and a box for your own read-only queries.
+- **Behind this screen.** On every screen, a drawer shows the SQL that just ran, how long it took and as which role.
 
-## What it does
+## Screenshots
 
-**Dietitian (Maya)**
+| Pick a seat | A week, planned |
+| --- | --- |
+| ![Three places set at one table, for Maya the dietitian, Rami in the kitchen and Lina the client](docs/images/welcome.jpg) | ![Seven days with three plates each, calories per day and an empty Sunday dinner](docs/images/week.jpg) |
+| **Kitchen service** | **Stock and shopping list** |
+| ![Tickets to cook, cooking and ready, with allergies, notes and amounts to weigh out](docs/images/service.jpg) | ![Four ingredients that will run out this week, and a shopping list with its estimated cost](docs/images/stock.jpg) |
+| **The client's day** | **Try to break it** |
+| ![Three plates for today, one served, one being cooked and one that can still be swapped](docs/images/my-week.jpg) | ![A refused statement with error code CT001, beside the lines of the rule that stopped it](docs/images/break.jpg) |
 
-- See today's visits, visit requests to answer and clients who need a look, each with the reason.
-- Plan a client's week. "Fill the gaps" puts a safe meal in every empty slot.
-- Write meals. Calories, cost and allergens change as you change the amounts.
+![Four phone screens: the client's day, a week being planned, a kitchen ticket and an attempt to break a rule](docs/images/phone.jpg)
 
-**Kitchen (Rami)**
+## Quick start
 
-- Work through the day's tickets, with notes and allergies in plain sight: start cooking, ready, served.
-- See stock levels, what the week still needs and a shopping list, and receive deliveries.
+You need [Node.js](https://nodejs.org) 24 or newer.
 
-**Client (Lina)**
+```sh
+git clone https://github.com/oussamatannir/common-table.git
+cd common-table
+npm ci
+npm run dev
+```
 
-- See the week's meals, swap one for a safe meal, leave a note or skip.
-- Log weight and see it on a chart.
-- Book a visit from the free times and send messages to the dietitian.
+Then open http://127.0.0.1:5173/ and press **Sit as Maya**. Press Ctrl + C in the terminal to stop.
 
-**Database (everyone)**
+## How it works
 
-- Try forbidden things and read PostgreSQL's real answer.
-- Ask plain English questions, see their SQL and live result, or write your own read-only query.
-- Browse a map of the tables, read from the database itself.
+There is no server. [PGlite](https://pglite.dev), which is PostgreSQL built for the browser, runs in a background worker and saves to the browser's own storage.
 
-Every screen has a "Behind this screen" drawer with the SQL that just ran, the time it took and the role it ran as.
+```mermaid
+flowchart TD
+  S[Screen: Maya, Rami or Lina] -- one action --> W[Worker]
+  W -- as that person's role --> R{Rules in PostgreSQL}
+  R -- refused --> E[Error code and reason on the screen]
+  R -- accepted --> D[(Tables, saved in this browser)]
+  D -- which table changed --> S
+```
 
-## What the database does
-
-The rules live in the database, so they hold no matter which screen sends the statement. This is part of the allergy trigger, from [04_rules.sql](src/db/sql/04_rules.sql):
+This is the heart of the allergy rule, from [04_rules.sql](src/db/sql/04_rules.sql):
 
 ```sql
-select m.name as meal, i.name as ingredient, a.name as allergen, p.full_name as client
-  into clash
-from meal_ingredient mi
-join ingredient i          using (ingredient_id)
-join ingredient_allergen ia using (ingredient_id)
-join client_allergy ca     on ca.allergen_id = ia.allergen_id and ca.client_id = new.client_id
-join allergen a            on a.allergen_id = ia.allergen_id
-join meal m                on m.meal_id = mi.meal_id
-join person p              on p.person_id = ca.client_id
-where mi.meal_id = new.meal_id
-limit 1;
-
 if found then
   raise exception '% contains %. % is allergic to %.',
     clash.meal, lower(clash.ingredient), clash.client, clash.allergen
@@ -69,86 +68,45 @@ if found then
 end if;
 ```
 
-| Rule | Error code |
-|---|---|
-| A meal with one of the client's allergens cannot be planned or cooked | `CT001` |
-| Cooking cannot start unless the whole recipe is in stock | `CT002` |
-| A kitchen ticket only moves along its allowed steps | `CT003` |
-| A dietitian cannot have two visits at the same time | `23P01` |
-| Stock and recipe amounts cannot go negative | `23514` |
-| A meal that is on a plan cannot be deleted | `23001` |
-| The kitchen cannot read weights | `42501` |
+| Folder | What it does |
+| --- | --- |
+| `src/db/sql` | Tables, views, rules, roles and demo data, in PostgreSQL |
+| `src/db` | The worker that runs the database, and the actions the screens can ask for |
+| `src/ui` | The screens |
+| `tests` | The app played in a real browser |
 
-Row level security also filters rows. A client who asks for another client's weight gets nothing back.
-
-The tables are drawn in [docs/schema.md](docs/schema.md).
-
-## Three things to try in the first minute
-
-1. Press **Sit as Maya**. Lina's week opens. Choose "Walnut pesto pasta" and watch the database refuse it.
-2. Plan her Sunday dinner. Then go to the kitchen, start cooking one of today's lunches and watch the stock drop.
-3. Open **Try to break it** and run an attempt.
-
-## Run it
-
-You need [Node.js](https://nodejs.org) 24 or newer.
-
-```sh
-npm ci
-npm run dev        # development
-```
-
-```sh
-npm run build
-npm start          # the finished site, http://127.0.0.1:4174
-```
-
-"Next day" moves the demo forward. "Start over" rebuilds the demo from scratch.
+Built with [React](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Vite](https://vite.dev) and [PGlite](https://pglite.dev/docs/). [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers all the rules and the reasons behind the main choices, and [docs/schema.md](docs/schema.md) draws the 17 tables.
 
 ## Tests
 
 ```sh
-npm test                            # the database, its rules and the demo data
-npm run build && npm run e2e        # the app in a browser
+npm test          # the database, its rules and the demo data
+
+npm run build
+npm run e2e       # the app in a browser
 ```
 
-The browser tests use Microsoft Edge, at a laptop and a phone size.
-
-## How it works
-
-| Folder | What is in it |
-|---|---|
-| `src/db/sql` | Tables, functions, views, rules, roles and demo data, in PostgreSQL |
-| `src/db` | The worker that runs the database, and the actions the screens can ask for |
-| `src/ui` | The screens |
-| `src/contract.ts` | The agreement between the screens and the database worker |
-| `tests` | Browser tests |
-| `public/meals` | Meal photos |
-
-Built with React, TypeScript, Vite and [PGlite](https://pglite.dev), which is PostgreSQL compiled to WebAssembly. The database is saved in the browser (IndexedDB).
-
-## Choices worth explaining
-
-- **Calories and cost are computed, never stored.** Views work them out from the recipe, along with allergens and portions left. Change an ingredient amount and every number follows.
-- **A plan entry is the kitchen ticket.** One row is both, so the plan and the kitchen cannot disagree. Planning reserves stock. Starting to cook takes it out.
-- **Its own worker instead of the library's.** One message per action keeps round trips low, and error codes such as `CT001` arrive intact.
-- **No live queries.** In testing, PGlite's live queries ignored row level security when they refreshed. Instead, the database announces which table changed and each screen reads again under its own role.
+The first command runs 78 tests against a real PostgreSQL: every rule, what each role may see, and statements that try to escape the question box. The second plays the app at laptop size in Microsoft Edge, looks over every screen at phone size, and fails if the page logs an error or contacts another site. [GitHub Actions](.github/workflows/tests.yml) runs both on every push.
 
 ## Limits
 
-- The roles run in your own browser, so you own the database. They show how PostgreSQL separates people. They do not protect secrets.
-- Prices are invented.
-- The nutrition values for two ingredients are approximate. They are marked in [06_ingredients.sql](src/db/sql/06_ingredients.sql).
-- General information, not dietary or medical advice.
-- Data stays in one browser. It does not sync between devices.
-- The first load is about 6 MB.
-- Tested in Edge only so far.
+- The database is in your own browser, so you own it. The roles show how PostgreSQL separates people. They do not hide secrets from you.
+- People and prices are invented. Nutrition values come from USDA FoodData Central, except two that are [marked as approximate](src/db/sql/06_ingredients.sql).
+- This is general information, not dietary or medical advice.
+- Data stays in one browser and does not sync between devices.
+- The first visit downloads about 6 MB.
+- It has been tested in desktop Edge and Chromium, including at phone size, but not yet on real phones or with a screen reader.
 
 ## Credits
 
-Made by [Oussama Tannir](https://github.com/oussamatannir). The code is under the [MIT licence](LICENSE). It does not cover the photos or the font, which keep their own:
+Made by [Oussama Tannir](https://github.com/oussamatannir).
 
-- **Photos:** Wikimedia Commons, each under its own licence. See [docs/photo-credits.md](docs/photo-credits.md).
-- **Nutrition:** USDA FoodData Central.
-- **Font:** Bricolage Grotesque, SIL Open Font License.
-- **Built on:** PGlite and React.
+## More
+
+- [Guide](docs/GUIDE.md): every seat and screen, with pictures
+- [How-to recipes](docs/HOW-TO.md): install, run, test, write a query, add a question, fix common problems
+- [Architecture](docs/ARCHITECTURE.md): the parts, the data between them, the rules, and why
+- [Database schema](docs/schema.md): the tables and how they connect
+- [Notices](NOTICES.md): sources and licences of the photos, nutrition values, font and database
+- [Security](SECURITY.md): how to report a problem privately
+- [MIT licence](LICENSE): free to use, change and share
